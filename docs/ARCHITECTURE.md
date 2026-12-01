@@ -167,3 +167,14 @@ text ──normalise──▶ phrases ──▶ clauses ──▶ intents ──
 * `test/widget`: page-level widget tests. Real IO needs `tester.runAsync`; lazy lists need scrolling before later items exist.
 * `test/golden`: caption overlays and the develop shader. Goldens use a bundled Tajawal font loaded as `Roboto`; headless GPU renders are deterministic here. Regenerate with `LUMORA_UPDATE_GOLDENS=1`.
 * Not covered off-device: real GPU/driver behaviour, ONNX model quality, camera/RAW codecs. These are tracked in ROADMAP.md as device checks.
+
+## Engineering standard
+
+The owner adopted the Adaptive Engineering Architecture guidance (2026-12-01) as the standard for this project. How Lumora already meets it, and the rules going forward:
+
+* Style: a modular monolith organised by feature (`lib/features/*`, with `domain` / `data` / `presentation` inside), shared code in `lib/core`. No new layers or services unless they add real isolation or testability.
+* Settings stay inside the feature they control; the global Settings page keeps only app-wide options.
+* Pure domain logic stays free of UI and IO so it can be unit and fuzz tested.
+* Impactful decisions get a short ADR entry (context, options, choice, trade-offs, when to revisit) in this file. Small decisions do not.
+* Existing technologies, versions and behaviour are not swapped on preference. No paid services; anything with a cost or licence question goes to the owner first.
+* Every change: analyze clean, tests green, CHANGELOG updated, no on-device claim without a device.
