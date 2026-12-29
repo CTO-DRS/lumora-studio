@@ -6,6 +6,53 @@ All notable changes to Lumora Studio. Format: [Keep a Changelog](https://keepach
 
 > **Version reset (2026-11-26):** at the owner's request the project's numbering restarts at **0.1.0** (pubspec `0.1.0+10`). Entries below this line that mention 1.x are history and stay as written; existing 1.x tags and releases are kept. The build number (`+10`) keeps rising so Android can still update over earlier installs. Future tags run from v0.1.0 upward.
 
+### Added — v3.4: camera pro finish, framing crops, audio fades
+- **Capture pro finish** (on by default, persisted): a conservative, unit-tested auto-develop applied to every still at capture time — exposure lift toward the 0.46 target, levels stretch from frame percentiles, gray-world white balance and mid-tone vibrance, each hard-clamped so a good capture is never hurt (`camera/engine/camera_enhance.dart`; 7 unit tests cover lift, WB, no-clipping and no-op behaviour).
+- **Framing crops**: 4:3 (full sensor) / 16:9 / 1:1 chips with a live viewfinder mask and a real centred crop at capture (both crop directions handled).
+- **Video music fades exposed**: fade-in / fade-out sliders in the audio panel — the domain (`fadeInMs/fadeOutMs`) and the FFmpeg `afade` chain already supported them, the UI never did.
+- **Scanner PDFs named by date**: `Lumora_Scan_yyyyMMdd_HHmm.pdf` instead of an epoch stamp.
+- **Camera settings test** pins the defaults (grid on, pro finish on, max resolution).
+- **docs/CAMERA.md**: honest capability table + the native roadmap to manual ISO/shutter, RAW/DNG, multi-frame NR and 10-bit HDR (phase 3, capability-gated).
+### Added — v3.3: Lumora Camera — a professional in-app capture screen
+- **A real camera, not the system picker**: new `Lumora Camera` screen (`camera` package 0.11.4, CameraX on Android) built to replace the stock camera app — full-screen viewfinder on the Ion identity (bench top bar, beam accents, mono readouts).
+- **Pro controls**: manual exposure compensation rail (± device EV limits, live value), native zoom presets (ultrawide/1×/2×/max — device-dependent), tap-to-focus with a focus + exposure ring, pinch-to-zoom, flash cycle (auto/on/off/torch), thirds grid (persisted), 3 s / 10 s timer with mono countdown, front/back switch.
+- **Photo & video modes**: stills at the configured resolution; video recording with a morphing shutter (circle → square stop) and a danger-red recording state; clips go straight into the video editor.
+- **Capture review with a real histogram**: after a still, a review panel shows the frame plus its live RGB/luma histogram (computed from the capture) with retake / edit actions.
+- **Pipelines wired**: studio purpose → review then photo editor; scan purpose → hands the frame to the document scanner (ScannerArgs) with auto edge detection; video purpose → video editor. Resolution, grid and gallery mirroring are persisted settings; captures stay in the app's `camera/` folder (gallery mirroring opt-in).
+- **Every entry point updated**: Home hero now has three tiles (Camera 01 / Photo 02 / Video 03), the Create sheet lists the camera first, the document scanner captures pages with Lumora Camera instead of the system camera (desktop falls back to the picker).
+- **Platform permissions** declared (Android CAMERA + RECORD_AUDIO; iOS camera/microphone usage strings). New `camera_page_test.dart` covers the bench fallback and control gating (3 tests).
+### Added — v3.2: documents section overhaul + smart features
+- **Documents section (scanner) redesigned end-to-end**:
+  - new export sheet: format cards (PDF / JPG) with selection tick, page-size chips (A4 / Letter / Fit), a live mono page summary and the on-device hint — replacing four plain list tiles;
+  - live **detection-quality chip** over the corner editor (signal dot + mono percentage, green ≥ 70 % / blue ≥ 45 % / red below) so users learn what a good catch looks like;
+  - page strip rebuilt as bench tiles: mono page indices (`01`, `02`), beam border + index tick for the current page, a per-page × delete badge, and a **viewfinder-bracket add-page tile** replacing the tonal button;
+  - scans can now be **saved into Projects** (toast action after JPG export) and finished in the photo editor;
+  - editor action row moved to bench buttons.
+- **Smart project naming**: when the on-device scene classifier is installed, the dominant tag gives a new photo project a human name on first save ("طبيعة · 29 ديسمبر 2026") — renames by the user are never clobbered (first-save-only guard).
+- **Projects sorting**: newest / oldest / name via a quiet bench sort chip on the Projects tab; ordering applied client-side over the repository stream.
+- **Search finds tools**: typing on Home surfaces matching quick tools as tinted chips above the project results ("أدوات"), so features are reachable straight from the search field.
+- **Batch summary toast**: completion toast turns danger-toned when any photo failed.
+- 19 new l10n keys (EN + AR), regenerated localisations.
+### Added — v3.1 "Ion": product pass, more features & polish
+- **Accent re-tuned**: the golden amber is replaced by an electric cyan "beam" (`#33D6F0` dark / `#22B8D8` light) over a cool graphite canvas — user feedback applied; contrast gates re-pinned (dark ink on beam ≈ 10:1). Tool inks modernised (`indigo coral mint azure lime pink teal`), signals modernised (success `#3ECF8E`, info `#58A6FF`).
+- **Home activity strip**: live counters from the project store (projects / photos / videos) in mono lab-meter tiles — real data, hidden when empty. New l10n keys `statProjects/statPhotos/statVideos` (EN+AR).
+- **System toast** (`showLumToast`): tone-coloured confirmations (success / beam / danger / info) replace bare SnackBars across export, save, copy/paste, frame-saved, gallery saves, cache clear, error-log copy, model errors.
+- **Skeleton loading**: project grids now load into layout-preserving bones (`SkeletonTile` / `ProjectsSkeletonGrid`) instead of a bare spinner; pulse animation honours the animation-emiticates nothing — 1.4 s fade loop.
+- **Unified sheet headers** (`LumSheetHeader`): the Create sheet, AI tools sheet, photo export sheet, history sheet (now with a mono step counter), low-light sheet and video export sheet all share one header anatomy.
+- **Models page redesigned** as bench cards: name + mono `size · licence` line, installed tick, thin beam progress, danger-toned delete and beam-toned download buttons.
+- **Collage editor rail**: the Material NavigationBar is replaced by a bench tab rail (hairline dividers + index tick), consistent with the app shell.
+- **Video transport bar** restyled as bench controls (square hairline buttons, selected-state snap-to-beats).
+- **Destructive actions**: project delete confirmation uses a danger-toned button.
+- **Brand mark regenerated** in the beam cyan (in-app logo, Android adaptive icons, iOS AppIcon set); adaptive background re-pinned to the new canvas colour.
+### Added — UI/UX overhaul: the "Light Bench" design language (v3)
+- **New original design language** replacing "calm navy glass": warm-graphite neutral chrome (photos render true), one luminous **lumen amber** accent reserved for the active tool / primary action / playhead / selection, matte layered panels with 1 px hairlines instead of glass-on-glass, a start-edge **index tick** as the voice of selection, and **viewfinder corner brackets** as the signature motif on hero/camera surfaces. Documented in `docs/DESIGN.md`.
+- **Custom type identity**: IBM Plex Sans Arabic (bundled, 400/500/600/700) carries both Arabic and Latin with consistent metrics; IBM Plex Mono drives all numeric readouts (slider values, timecodes, lab-log indexes) with tabular figures.
+- **Design system rebuilt** (`lib/core/ui`): `Panel` (matte + hairline + earned blur + selection tick), `AccentTick`, `BracketFrame`, `LumoraBackground` (base + faint enlarger lamp + edge vignette), `LumButton`/`LumOutlineButton`/`LumIconButton`, `ToolOrb`/`ToolTile`, `LumNavBar` + raised Create tile, `LumAppBar`, `LumChip`, `SectionTitle`, precision slider shapes, `FadeThrough`. Material components are re-tuned from the same tokens (rounded-rect geometry, amber CTAs with dark ink, hairline sheets/menus, underline tab indicator). Old glass/glow/gradient components removed.
+- **Every screen reworked**: shell + bench nav, Create sheet (bench-log rows), Home (flat top bar, viewfinder hero, tool rail), Templates, Projects (viewfinder empty state, hairline tiles), Settings, error log, Onboarding (bench plates with mono indices + progress bar), AI tools sheet + models page + download dialog, photo editor (chrome, tool rail, panels, export sheet, busy card), Smart panel (amber send tile), video editor (mono timecode, tool rail, export sheet header), timeline, captions, crop sheet, scanner/collage/batch (bracket-frame empty states), project tiles.
+- **Motion system**: fade-through page transitions, 0.965 press feedback, slide-ease nav indicator, all honouring reduce-motion.
+- **Design-token + theme test suite updated** to pin the new palette (contrast gates, both theme backgrounds, CTA ink-on-amber ≥ 4.5:1).
+- Screenshots re-rendered from the app's own widgets with the new identity (Arabic + light theme) via `test/screenshots`.
+
 ### Added
 - Video: `rampSpeed` timeline op (play a range at a different speed via two splits + speed change; domain + unit tests only, no UI yet) (A5).
 - Projects page widget tests (empty state, list, search, no-match) using a faked project stream (A1).

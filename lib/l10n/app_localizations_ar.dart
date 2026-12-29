@@ -1422,4 +1422,145 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiBrowEnhance => 'تحسين الحواجب';
+
+  @override
+  String get statProjects => 'المشاريع';
+
+  @override
+  String get statPhotos => 'الصور';
+
+  @override
+  String get statVideos => 'الفيديوهات';
+
+  @override
+  String get scanExportTitle => 'تصدير المستند';
+
+  @override
+  String get scanExportHint => 'يُبنى على جهازك من الصفحات المعالجة — لا شيء يُرفع.';
+
+  @override
+  String get scanPages => 'الصفحات';
+
+  @override
+  String get scanFormatPdf => 'مستند PDF';
+
+  @override
+  String get scanFormatJpg => 'صور (JPG)';
+
+  @override
+  String get scanSaveProject => 'حفظ في المشاريع';
+
+  @override
+  String get scanSavedProject => 'حُفظ المستند في مشاريعك';
+
+  @override
+  String get scanDetection => 'الاكتشاف';
+
+  @override
+  String get autoPets => 'حيوانات';
+
+  @override
+  String get autoFood => 'طعام';
+
+  @override
+  String get autoNature => 'طبيعة';
+
+  @override
+  String get autoCity => 'مدينة';
+
+  @override
+  String get autoVehicle => 'مركبة';
+
+  @override
+  String get autoPlant => 'نباتات';
+
+  @override
+  String get sortNewest => 'الأحدث أولاً';
+
+  @override
+  String get sortOldest => 'الأقدم أولاً';
+
+  @override
+  String get sortName => 'الاسم';
+
+  @override
+  String get searchTools => 'أدوات';
+
+  @override
+  String get camTitle => 'الكاميرا';
+
+  @override
+  String get camPhoto => 'صورة';
+
+  @override
+  String get camVideo => 'فيديو';
+
+  @override
+  String get camFlash => 'الوميض';
+
+  @override
+  String get camGrid => 'الشبكة';
+
+  @override
+  String get camTimer => 'المؤقّت';
+
+  @override
+  String get camShutter => 'التقاط';
+
+  @override
+  String get camSwitch => 'تبديل الكاميرا';
+
+  @override
+  String get camStarting => 'جارٍ تشغيل الكاميرا…';
+
+  @override
+  String get camUnavailable => 'الكاميرا غير متاحة الآن.';
+
+  @override
+  String get camNoCameras => 'لم يُعثر على كاميرا على هذا الجهاز.';
+
+  @override
+  String get camUnavailableBody => 'إذا رُفض إذن الكاميرا، فعّله من إعدادات النظام ثم أعد المحاولة.';
+
+  @override
+  String get camCaptured => 'تم الالتقاط';
+
+  @override
+  String get camRetake => 'إعادة';
+
+  @override
+  String get camClipSaved => 'حُفظ المقطع — ستجده في المشاريع';
+
+  @override
+  String get camSubtitle => 'تصوير احترافي داخل الاستوديو';
+
+  @override
+  String get settingsCamera => 'الكاميرا';
+
+  @override
+  String get camSaveShots => 'حفظ اللقطات في المعرض';
+
+  @override
+  String get camSaveShotsHint => 'نسخ كل لقطة تلقائيًا إلى معرض الجهاز';
+
+  @override
+  String get camResolution => 'دقة الالتقاط';
+
+  @override
+  String get camResMax => 'الأقصى';
+
+  @override
+  String get camProFinish => 'اللمسة الاحترافية';
+
+  @override
+  String get camProFinishHint => 'مستويات ووازن ألوان وحيوية تلقائية لكل لقطة';
+
+  @override
+  String get camAspect => 'التأطير';
+
+  @override
+  String get vidFadeIn => 'تلاشٍ للداخل';
+
+  @override
+  String get vidFadeOut => 'تلاشٍ للخارج';
 }

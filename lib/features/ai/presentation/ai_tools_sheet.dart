@@ -67,9 +67,10 @@ class AiToolsHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        GlassChip(icon: Icons.lock_outline, label: l.onDevice),
+        LumChip(icon: Icons.lock_outline, label: l.onDevice),
       ],
     );
+
   }
 }
 
@@ -137,16 +138,8 @@ class _AiCard extends StatelessWidget {
       excludeSemantics: true,
       child: PressScale(
         enabled: enabled,
-        child: GlassContainer(
-          radius: 22,
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.centerStart.resolve(Directionality.of(context)),
-            end: AlignmentDirectional.centerEnd.resolve(Directionality.of(context)),
-            colors: [
-              card.color.withValues(alpha: t.isDark ? 0.16 : 0.12),
-              t.glassFill,
-            ],
-          ),
+        child: Panel(
+          radius: LumoraTokens.rPanel,
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
@@ -160,7 +153,7 @@ class _AiCard extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 10, 8),
                 child: Row(
                   children: [
-                    GlowIconOrb(icon: card.icon, color: card.color, size: 42),
+                    ToolOrb(icon: card.icon, color: card.color, size: 42),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -184,9 +177,9 @@ class _AiCard extends StatelessWidget {
                                   value: progress ?? 0,
                                   strokeWidth: 2.5,
                                   backgroundColor: t.trackInactive,
-                                  color: theme.colorScheme.primary,
+                                  color: t.lumen,
                                 ),
-                                if (progress == null) Icon(Icons.arrow_downward_rounded, size: 12, color: t.textMuted),
+                                if (progress == null) Icon(Icons.arrow_downward_rounded, size: 12, color: t.inkMuted),
                               ],
                             ),
                           ),
@@ -194,7 +187,7 @@ class _AiCard extends StatelessWidget {
                           Text(
                             size,
                             textDirection: TextDirection.ltr,
-                            style: theme.textTheme.labelSmall?.copyWith(color: t.textMuted, fontSize: 10),
+                            style: theme.textTheme.labelSmall?.copyWith(color: t.inkMuted, fontSize: 10),
                           ),
                         ],
                       ),
@@ -224,8 +217,8 @@ Future<void> showAiToolsSheet(BuildContext context, List<AiToolCard> cards) asyn
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const AiToolsHeader(),
-            const SizedBox(height: 14),
+            LumSheetHeader(title: c.l10n.aiToolsTitle, subtitle: c.l10n.onDevice),
+            const SizedBox(height: 8),
             AiToolsGrid(
               shrinkWrap: true,
               cards: [

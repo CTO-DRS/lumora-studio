@@ -361,13 +361,8 @@ class PresetTile extends StatelessWidget {
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(19),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: selected ? t.borderActiveColors : [t.glassFill, t.glassFill],
-                    ),
-                    border: selected ? null : Border.all(color: t.borderColors.first),
-                    boxShadow: selected ? [BoxShadow(color: t.glow, blurRadius: 14, spreadRadius: -3)] : null,
+                    color: t.panel,
+                    border: Border.all(color: selected ? t.lumen : t.hairline, width: selected ? 1.6 : 1),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(15),
@@ -413,7 +408,7 @@ class PresetTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: selected ? theme.colorScheme.onSurface : t.textMuted,
+                    color: selected ? theme.colorScheme.onSurface : t.inkMuted,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
@@ -438,7 +433,7 @@ class _ActionTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 6, bottom: 22),
-      child: GlassContainer(
+      child: Panel(
         radius: 19,
         child: InkWell(
           onTap: onTap,

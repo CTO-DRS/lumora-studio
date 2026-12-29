@@ -35,12 +35,12 @@ Future<void> _dispose(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
-Finder _nav(String label) => find.descendant(of: find.byType(GlassNavBar), matching: find.text(label));
+Finder _nav(String label) => find.descendant(of: find.byType(LumNavBar), matching: find.text(label));
 
 void main() {
   testWidgets('bottom navigation switches between the four tabs', (tester) async {
     await _boot(tester);
-    expect(find.byType(GlassNavBar), findsOneWidget);
+    expect(find.byType(LumNavBar), findsOneWidget);
     expect(find.byType(HomePage), findsOneWidget);
 
     await tester.tap(_nav('Templates'));
@@ -51,7 +51,8 @@ void main() {
     await tester.tap(_nav('Projects'));
     await tester.pumpAndSettle();
     expect(find.byType(ProjectsPage), findsOneWidget);
-    expect(find.text('All projects'), findsOneWidget);
+    // Title + the sort-row label share the string now.
+    expect(find.text('All projects'), findsWidgets);
 
     await tester.tap(_nav('Settings'));
     await tester.pumpAndSettle();
@@ -63,7 +64,7 @@ void main() {
     expect(find.text('Edit photo'), findsWidgets);
     // Selected state is exposed to accessibility services.
     expect(
-      tester.getSemantics(find.descendant(of: find.byType(GlassNavBar), matching: find.bySemanticsLabel('Home'))),
+      tester.getSemantics(find.descendant(of: find.byType(LumNavBar), matching: find.bySemanticsLabel('Home'))),
       isSemantics(isSelected: true, isButton: true),
     );
     await _dispose(tester);
@@ -74,7 +75,7 @@ void main() {
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsOneWidget);
-    expect(find.byType(GlassNavBar), findsOneWidget);
+    expect(find.byType(LumNavBar), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -91,11 +92,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CollagePage), findsOneWidget);
     // Full-screen routes cover the navigation bar.
-    expect(find.byType(GlassNavBar), findsNothing);
+    expect(find.byType(LumNavBar), findsNothing);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.byType(GlassNavBar), findsOneWidget);
+    expect(find.byType(LumNavBar), findsOneWidget);
     expect(find.byType(HomePage), findsOneWidget);
     await _dispose(tester);
   });
@@ -103,14 +104,14 @@ void main() {
   testWidgets('deep link to a tab opens it inside the shell', (tester) async {
     await _boot(tester, location: '/settings');
     expect(find.byType(SettingsPage), findsOneWidget);
-    expect(find.byType(GlassNavBar), findsOneWidget);
+    expect(find.byType(LumNavBar), findsOneWidget);
     await _dispose(tester);
   });
 
   testWidgets('deep link to a tool opens it above the shell', (tester) async {
     await _boot(tester, location: '/scan');
     expect(find.byType(ScannerPage), findsOneWidget);
-    expect(find.byType(GlassNavBar), findsNothing);
+    expect(find.byType(LumNavBar), findsNothing);
     await _dispose(tester);
   });
 

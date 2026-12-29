@@ -118,7 +118,7 @@ class _EditorCanvasState extends ConsumerState<EditorCanvas> {
                 rect: rect,
                 child: IgnorePointer(
                   child: CustomPaint(
-                    painter: GradientBorderPainter(colors: context.lumora.borderColors, radius: _frameRadius),
+                    painter: _CanvasFramePainter(color: context.lumora.hairline, radius: _frameRadius),
                   ),
                 ),
               ),
@@ -247,7 +247,7 @@ class _EditorCanvasState extends ConsumerState<EditorCanvas> {
       fit: StackFit.expand,
       children: [
         if (overlay != null) RawImage(image: overlay, fit: BoxFit.fill),
-        CustomPaint(painter: _SelectPointsPainter(s, context.lumora.violet)),
+        CustomPaint(painter: _SelectPointsPainter(s, context.lumora.lumen)),
       ],
     ),
   );
@@ -282,7 +282,7 @@ class _EditorCanvasState extends ConsumerState<EditorCanvas> {
         fit: StackFit.expand,
         children: [
           if (overlay != null) RawImage(image: overlay, fit: BoxFit.fill),
-          CustomPaint(painter: _SelectPointsPainter(s, context.lumora.violet)),
+          CustomPaint(painter: _SelectPointsPainter(s, context.lumora.lumen)),
           if (_boxDragStart != null && _boxDragEnd != null)
             Positioned.fromRect(
               rect: Rect.fromPoints(
@@ -291,8 +291,8 @@ class _EditorCanvasState extends ConsumerState<EditorCanvas> {
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  border: Border.all(color: context.lumora.violet, width: 2),
-                  color: context.lumora.violet.withValues(alpha: 0.15),
+                  border: Border.all(color: context.lumora.lumen, width: 2),
+                  color: context.lumora.lumen.withValues(alpha: 0.15),
                 ),
               ),
             ),
@@ -304,7 +304,7 @@ class _EditorCanvasState extends ConsumerState<EditorCanvas> {
   /// Brush mode: painting refines the current selection (SAM mask_input).
   Widget _brushSelector(PhotoEditorState s, Size size, ui.Image? overlay) {
     Offset norm(Offset p) => Offset((p.dx / size.width).clamp(0, 1), (p.dy / size.height).clamp(0, 1));
-    Stroke current() => Stroke(points: List.of(_livePoints), width: 0.045, color: context.lumora.violet.toARGB32());
+    Stroke current() => Stroke(points: List.of(_livePoints), width: 0.045, color: context.lumora.lumen.toARGB32());
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onPanStart: s.busy
@@ -627,6 +627,28 @@ Future<ui.Image> cloneImage(ui.Image image) async => image.clone();
 /// Markers for the prompt points of tap-to-select (drawn where the user
 /// tapped; points are stored in source space, so they are mapped back
 /// through the crop when one is active).
+/// Hairline frame around the photo — the "mat" edge of the bench.
+class _CanvasFramePainter extends CustomPainter {
+  const _CanvasFramePainter({required this.color, required this.radius});
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CanvasFramePainter old) => old.color != color;
+}
+
 class _SelectPointsPainter extends CustomPainter {
   _SelectPointsPainter(this.state, this.color);
 

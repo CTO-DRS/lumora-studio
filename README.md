@@ -19,7 +19,7 @@
 |:---:|:---:|:---:|:---:|
 | ![home](docs/screenshots/home.png) | ![photo](docs/screenshots/photo_editor.png) | ![ai](docs/screenshots/ai_tools.png) | ![templates](docs/screenshots/templates.png) |
 
-<sub>v1.2 "calm glass" design, rendered from the app's own widgets (Arabic, dark theme). Design mockups: [home](docs/screenshots/design/mock_home.png) · [editor](docs/screenshots/design/mock_editor.png) · [AI tools](docs/screenshots/design/mock_ai.png). See [docs/screenshots](docs/screenshots/README.md).</sub>
+<sub>"Light Bench" design language (v3), rendered from the app's own widgets (Arabic, dark theme). Design reference: [docs/DESIGN.md](docs/DESIGN.md) · screenshots: [docs/screenshots](docs/screenshots/README.md).</sub>
 
 </div>
 
@@ -45,7 +45,8 @@ Get the latest APK (Android) or unsigned iOS build from **[Releases](https://git
 
 ### What's new in 1.2
 
-- **New look — "calm glass"**: frosted glass surfaces on a calm navy background, soft violet→blue accents and muted tool colours. Easy on the eyes for long sessions; glow is kept for the selected item and the main button only. Light theme included.
+- **Lumora Camera**: a professional in-app capture screen (manual EV, zoom presets, tap-to-focus, thirds grid, timer, framing crops, video mode, pro-finish develop, capture histogram) that replaces the stock camera app and hands captures straight to the editors — 100% on device. Roadmap to manual ISO/shutter + RAW: [docs/CAMERA.md](docs/CAMERA.md).
+- **Design language — "Ion"**: cool near-neutral graphite so photos render true, one electric cyan "beam" for anything the system is actively doing, matte hairline panels, viewfinder brackets on camera surfaces, IBM Plex Sans Arabic + Plex Mono type. See [docs/DESIGN.md](docs/DESIGN.md). Light theme included.
 - **New navigation**: a floating glass bottom bar with **Home, Templates, Projects, Settings** and a raised **Create** button (photo, video, collage, scanner, batch).
 - **Templates tab**: browse every look by category, previewed live, then pick a photo to open it with that look.
 - **Projects tab** with search; Home shows recent projects, quick tools and an **AI tools** sheet that runs on your device (download size and progress on each card).

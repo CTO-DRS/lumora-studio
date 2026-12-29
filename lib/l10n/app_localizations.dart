@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -76,17 +76,14 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2821,6 +2818,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enhance brows'**
   String get aiBrowEnhance;
+
+  /// No description provided for @statProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get statProjects;
+
+  /// No description provided for @statPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get statPhotos;
+
+  /// No description provided for @statVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get statVideos;
+
+  /// No description provided for @scanExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export scan'**
+  String get scanExportTitle;
+
+  /// No description provided for @scanExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Built on your device from the enhanced pages — nothing is uploaded.'**
+  String get scanExportHint;
+
+  /// No description provided for @scanPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get scanPages;
+
+  /// No description provided for @scanFormatPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF document'**
+  String get scanFormatPdf;
+
+  /// No description provided for @scanFormatJpg.
+  ///
+  /// In en, this message translates to:
+  /// **'Images (JPG)'**
+  String get scanFormatJpg;
+
+  /// No description provided for @scanSaveProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to projects'**
+  String get scanSaveProject;
+
+  /// No description provided for @scanSavedProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan saved to your projects'**
+  String get scanSavedProject;
+
+  /// No description provided for @scanDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection'**
+  String get scanDetection;
+
+  /// No description provided for @autoPets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get autoPets;
+
+  /// No description provided for @autoFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get autoFood;
+
+  /// No description provided for @autoNature.
+  ///
+  /// In en, this message translates to:
+  /// **'Nature'**
+  String get autoNature;
+
+  /// No description provided for @autoCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get autoCity;
+
+  /// No description provided for @autoVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get autoVehicle;
+
+  /// No description provided for @autoPlant.
+  ///
+  /// In en, this message translates to:
+  /// **'Plants'**
+  String get autoPlant;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get sortOldest;
+
+  /// No description provided for @sortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get sortName;
+
+  /// No description provided for @searchTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get searchTools;
+
+  /// No description provided for @camTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camTitle;
+
+  /// No description provided for @camPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get camPhoto;
+
+  /// No description provided for @camVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get camVideo;
+
+  /// No description provided for @camFlash.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash'**
+  String get camFlash;
+
+  /// No description provided for @camGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get camGrid;
+
+  /// No description provided for @camTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get camTimer;
+
+  /// No description provided for @camShutter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shutter'**
+  String get camShutter;
+
+  /// No description provided for @camSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get camSwitch;
+
+  /// No description provided for @camStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the camera…'**
+  String get camStarting;
+
+  /// No description provided for @camUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is unavailable right now.'**
+  String get camUnavailable;
+
+  /// No description provided for @camNoCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera was found on this device.'**
+  String get camNoCameras;
+
+  /// No description provided for @camUnavailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If a camera permission was denied, enable it in system settings and retry.'**
+  String get camUnavailableBody;
+
+  /// No description provided for @camCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured'**
+  String get camCaptured;
+
+  /// No description provided for @camRetake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get camRetake;
+
+  /// No description provided for @camClipSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Clip saved — find it in Projects'**
+  String get camClipSaved;
+
+  /// No description provided for @camSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro capture, in your studio'**
+  String get camSubtitle;
+
+  /// No description provided for @settingsCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get settingsCamera;
+
+  /// No description provided for @camSaveShots.
+  ///
+  /// In en, this message translates to:
+  /// **'Save shots to gallery'**
+  String get camSaveShots;
+
+  /// No description provided for @camSaveShotsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror every capture into your device gallery'**
+  String get camSaveShotsHint;
+
+  /// No description provided for @camResolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture resolution'**
+  String get camResolution;
+
+  /// No description provided for @camResMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get camResMax;
+
+  /// No description provided for @camProFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro finish'**
+  String get camProFinish;
+
+  /// No description provided for @camProFinishHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto levels, white balance and vibrance on every capture'**
+  String get camProFinishHint;
+
+  /// No description provided for @camAspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Framing'**
+  String get camAspect;
+
+  /// No description provided for @vidFadeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade-in'**
+  String get vidFadeIn;
+
+  /// No description provided for @vidFadeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Fade-out'**
+  String get vidFadeOut;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

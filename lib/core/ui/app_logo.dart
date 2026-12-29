@@ -1,8 +1,7 @@
-import 'package:lumora/core/ui/glass.dart';
 import 'package:lumora/core/ui/lumora_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Lumora Studio app icon as a rounded tile.
+/// The Lumora Studio app icon as a rounded tile with a hairline frame.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 44});
 
@@ -12,9 +11,12 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = size * 0.24;
-    return CustomPaint(
-      foregroundPainter: GradientBorderPainter(colors: context.lumora.borderColors, radius: radius),
+    final radius = size * 0.28;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: context.lumora.hairline),
+      ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: Image.asset(

@@ -1,9 +1,10 @@
 import 'package:lumora/core/ui/lumora_tokens.dart';
-import 'package:lumora/core/ui/slider_shapes.dart';
+import 'package:lumora/core/ui/shapes.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Compact slider row used across the editors. Shows a centred track for
-/// bipolar ranges, the value as a signed number, and resets on double tap.
+/// bipolar ranges (with a tick at the neutral value), the value as a signed
+/// mono number, and resets on double tap.
 class LabeledSlider extends StatelessWidget {
   const LabeledSlider({
     required this.label,
@@ -28,6 +29,7 @@ class LabeledSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.lumora;
     final theme = Theme.of(context);
     final shown = ((value - neutral) * displayScale).round();
     final changed = (value - neutral).abs() > 1e-4;
@@ -45,8 +47,8 @@ class LabeledSlider extends StatelessWidget {
               child: Text(
                 label,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: changed ? theme.colorScheme.primary : null,
-                  fontWeight: changed ? FontWeight.w600 : null,
+                  color: changed ? t.lumen : t.inkMuted,
+                  fontWeight: changed ? FontWeight.w600 : FontWeight.w500,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -55,9 +57,9 @@ class LabeledSlider extends StatelessWidget {
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   // Bipolar ranges fill from the neutral value to the thumb.
-                  trackShape: GlowSliderTrackShape(
-                    colors: context.lumora.primaryGradient,
-                    inactive: context.lumora.trackInactive,
+                  trackShape: LumSliderTrackShape(
+                    active: t.lumen,
+                    inactive: t.trackInactive,
                     origin: min < neutral && max > min ? (neutral - min) / (max - min) : null,
                   ),
                 ),
@@ -71,12 +73,14 @@ class LabeledSlider extends StatelessWidget {
               ),
             ),
             SizedBox(
-              width: 40,
+              width: 44,
               child: Text(
                 shown > 0 && min < neutral ? '+$shown' : '$shown',
                 textAlign: TextAlign.end,
                 style: theme.textTheme.labelMedium?.copyWith(
-                  color: changed ? theme.colorScheme.onSurface : context.lumora.textMuted,
+                  color: changed ? t.ink : t.inkMuted,
+                  fontFamily: kLumoraMonoFont,
+                  fontSize: 12,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),

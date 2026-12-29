@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lumora/core/ui/sheets.dart';
 import 'package:lumora/core/utils/l10n_ext.dart';
 import 'package:lumora/core/widgets/labeled_slider.dart';
 import 'package:lumora/features/photo_editor/engine/low_light.dart' as low_light;
@@ -21,7 +22,7 @@ Future<void> showLowLightSheet(BuildContext context, FutureOr<void> Function(low
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(l.aiLowLight, style: Theme.of(context).textTheme.titleMedium),
+                LumSheetHeader(title: l.aiLowLight, subtitle: l.aiLowLightDone),
                 LabeledSlider(
                   label: l.aiLowLightStrength,
                   value: params.strength,

@@ -219,7 +219,7 @@ class _CollagePageState extends ConsumerState<CollagePage> {
         await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
       } else {
         if (await Gal.requestPermission()) await Gal.putImage(file.path, album: 'Lumora');
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.exported)));
+        if (mounted) showLumToast(context, context.l10n.exported, tone: LumToastTone.success);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -233,7 +233,7 @@ class _CollagePageState extends ConsumerState<CollagePage> {
     return LumoraBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: GlassAppBar(
+        appBar: LumAppBar(
           title: Text(l.collage),
           actions: [
             if (_paths.isNotEmpty) ...[
@@ -243,7 +243,7 @@ class _CollagePageState extends ConsumerState<CollagePage> {
                 onPressed: _busy ? null : () => _export(share: true),
               ),
               const SizedBox(width: 6),
-              GlowButton.small(label: l.export, onPressed: _busy ? null : () => _export(share: false)),
+              LumButton.small(label: l.export, onPressed: _busy ? null : () => _export(share: false)),
             ],
           ],
         ),
@@ -254,11 +254,23 @@ class _CollagePageState extends ConsumerState<CollagePage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      GlowIconOrb(icon: Icons.dashboard_outlined, color: context.lumora.rose, size: 96),
+                      Panel(
+                        radius: 24,
+                        fill: context.lumora.panel,
+                        child: BracketFrame(
+                          inset: 14,
+                          bracketLength: 20,
+                          thickness: 2,
+                          child: Padding(
+                            padding: const EdgeInsets.all(30),
+                            child: ToolOrb(icon: Icons.dashboard_outlined, color: context.lumora.pink, size: 64),
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 16),
                       Text(l.collageIntro, textAlign: TextAlign.center),
                       const SizedBox(height: 24),
-                      GlowButton(
+                      LumButton(
                         onPressed: _busy ? null : _pick,
                         icon: Icons.add_photo_alternate_outlined,
                         label: l.collagePick,
@@ -337,16 +349,18 @@ class _CollagePageState extends ConsumerState<CollagePage> {
                   SizedBox(height: 150, child: _tabBody(l)),
                   SafeArea(
                     top: false,
-                    child: NavigationBar(
-                      height: 64,
-                      selectedIndex: _tab,
-                      onDestinationSelected: (i) => setState(() => _tab = i),
-                      destinations: [
-                        NavigationDestination(icon: const Icon(Icons.dashboard_outlined), label: l.collageLayout),
-                        NavigationDestination(icon: const Icon(Icons.aspect_ratio), label: l.aspectRatio),
-                        NavigationDestination(icon: const Icon(Icons.border_outer), label: l.collageBorder),
-                        NavigationDestination(icon: const Icon(Icons.format_color_fill), label: l.background),
-                      ],
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+                      child: _BenchTabRail(
+                        tabs: [
+                          (Icons.dashboard_outlined, l.collageLayout),
+                          (Icons.aspect_ratio, l.aspectRatio),
+                          (Icons.border_outer, l.collageBorder),
+                          (Icons.format_color_fill, l.background),
+                        ],
+                        selected: _tab,
+                        onChanged: (i) => setState(() => _tab = i),
+                      ),
                     ),
                   ),
                 ],
@@ -458,6 +472,63 @@ class _CollagePageState extends ConsumerState<CollagePage> {
           ],
         );
     }
+  }
+}
+
+/// The collage editor's bottom bench rail: four tab tiles with the index
+/// tick of selection instead of a Material NavigationBar.
+class _BenchTabRail extends StatelessWidget {
+  const _BenchTabRail({required this.tabs, required this.selected, required this.onChanged});
+
+  final List<(IconData, String)> tabs;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.lumora;
+    final theme = Theme.of(context);
+    return Panel(
+      radius: LumoraTokens.rBar,
+      height: 62,
+      child: Row(
+        children: [
+          for (final (i, (icon, label)) in tabs.indexed) ...[
+            if (i > 0) Container(width: 1, height: 34, color: t.hairline),
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == selected,
+                label: label,
+                excludeSemantics: true,
+                child: InkWell(
+                  onTap: () {
+                    Haptics.selection();
+                    onChanged(i);
+                  },
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icon, size: 20, color: i == selected ? t.lumen : t.inkMuted),
+                      const SizedBox(height: 3),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: i == selected ? t.ink : t.inkMuted,
+                          fontWeight: i == selected ? FontWeight.w700 : FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
 

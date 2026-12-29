@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lumora/core/ui/lumora_tokens.dart';
 import 'package:lumora/features/video_editor/domain/audio_analysis.dart';
 import 'package:lumora/features/video_editor/domain/timeline_ops.dart';
 import 'package:lumora/features/video_editor/domain/video_project.dart';
@@ -171,7 +172,7 @@ class _TimelineViewState extends ConsumerState<TimelineView> {
                               height: 22,
                               width: totalPx,
                               decoration: BoxDecoration(
-                                color: Colors.teal.withValues(alpha: 0.5),
+                                color: context.lumora.teal.withValues(alpha: 0.5),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               alignment: AlignmentDirectional.centerStart,

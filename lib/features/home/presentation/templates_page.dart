@@ -88,13 +88,13 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: GlassAppBar(title: Text(l.navTemplates), showBack: false),
+      appBar: LumAppBar(title: Text(l.navTemplates), showBack: false),
       body: CustomScrollView(
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 6, 20, 12),
             sliver: SliverToBoxAdapter(
-              child: Text(l.templatesSubtitle, style: theme.textTheme.bodyMedium?.copyWith(color: t.textMuted)),
+              child: Text(l.templatesSubtitle, style: theme.textTheme.bodyMedium?.copyWith(color: t.inkMuted)),
             ),
           ),
           SliverToBoxAdapter(
@@ -129,7 +129,7 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
                 child: Text(
                   category == PresetCategory.custom ? l.noCustomPresets : l.noFavorites,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: t.textMuted),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: t.inkMuted),
                 ),
               ),
             )
@@ -188,8 +188,8 @@ class _TemplateCard extends StatelessWidget {
       excludeSemantics: true,
       child: PressScale(
         scale: 0.97,
-        child: GlassContainer(
-          radius: 22,
+        child: Panel(
+          radius: LumoraTokens.rPanel,
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
@@ -226,7 +226,7 @@ class _TemplateCard extends StatelessWidget {
                               const PositionedDirectional(
                                 top: 6,
                                 end: 6,
-                                child: Icon(Icons.star_rounded, size: 18, color: Color(0xFFF2D58A)),
+                                child: Icon(Icons.star_rounded, size: 18, color: Color(0xFFF2C063)),
                               ),
                           ],
                         ),

@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lumora/core/shell/app_shell.dart';
 import 'package:lumora/features/ai/presentation/models_page.dart';
 import 'package:lumora/features/batch/presentation/batch_page.dart';
+import 'package:lumora/features/camera/presentation/camera_page.dart';
 import 'package:lumora/features/collage/presentation/collage_page.dart';
 import 'package:lumora/features/home/presentation/home_page.dart';
 import 'package:lumora/features/home/presentation/projects_page.dart';
@@ -50,6 +51,22 @@ class PhotoEditorArgs {
   final QuickAction? initialAction;
 }
 
+/// Arguments for opening the in-app camera. The purpose decides what the
+/// captured frame feeds (photo editor, scanner or video editor).
+enum CameraPurpose { studio, scan, video }
+
+class CameraArgs {
+  const CameraArgs({this.purpose = CameraPurpose.studio});
+  final CameraPurpose purpose;
+}
+
+/// Arguments for the scanner: an already-captured image can be handed
+/// straight in (from Lumora Camera).
+class ScannerArgs {
+  const ScannerArgs({this.initialImage});
+  final String? initialImage;
+}
+
 /// Arguments for opening the video editor.
 class VideoEditorArgs {
   const VideoEditorArgs({this.paths = const [], this.projectId});
@@ -96,7 +113,14 @@ GoRouter createAppRouter({String initialLocation = '/'}) => GoRouter(
     GoRoute(path: '/models', builder: (_, _) => const ModelsPage()),
     GoRoute(path: '/errors', builder: (_, _) => const ErrorLogPage()),
     GoRoute(path: '/welcome', builder: (_, _) => const OnboardingPage()),
-    GoRoute(path: '/scan', builder: (_, _) => const ScannerPage()),
+    GoRoute(
+      path: '/scan',
+      builder: (_, state) => ScannerPage(initialImage: state.extra is ScannerArgs ? (state.extra! as ScannerArgs).initialImage : null),
+    ),
+    GoRoute(
+      path: '/camera',
+      builder: (_, state) => CameraPage(purpose: state.extra is CameraArgs ? (state.extra! as CameraArgs).purpose : CameraPurpose.studio),
+    ),
     GoRoute(path: '/collage', builder: (_, _) => const CollagePage()),
     GoRoute(path: '/batch', builder: (_, _) => const BatchPage()),
   ],

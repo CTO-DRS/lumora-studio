@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lumora/core/ui/sheets.dart';
 import 'package:lumora/core/utils/haptics.dart';
 import 'package:lumora/core/utils/l10n_ext.dart';
 import 'package:lumora/core/widgets/labeled_slider.dart';
@@ -516,13 +517,7 @@ Future<void> showHistorySheet(BuildContext context, WidgetRef ref) => showModalB
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Text(l.history, style: Theme.of(c).textTheme.titleMedium),
-                  const Spacer(),
-                  Text('${current + 1} / ${steps.length}', style: Theme.of(c).textTheme.labelMedium),
-                ],
-              ),
+              child: LumCountHeader(title: l.history, count: current + 1, of: steps.length),
             ),
             Flexible(
               child: ListView.builder(

@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Thin rounded track: a muted inactive part and a gradient active part.
+
+/// Thin precision track: a hairline-thin inactive bed and a solid lumen
+/// active part.
 ///
 /// With [origin] (0..1 along the track, from the start edge) the active part
-/// runs from the origin to the thumb – used for bipolar sliders such as
-/// exposure, where the neutral value sits in the middle.
-class GlowSliderTrackShape extends SliderTrackShape with BaseSliderTrackShape {
-  const GlowSliderTrackShape({required this.colors, required this.inactive, this.origin});
+/// runs from the origin to the thumb — used for bipolar sliders such as
+/// exposure, where the neutral value sits in the middle (and gets a tick).
+class LumSliderTrackShape extends SliderTrackShape with BaseSliderTrackShape {
+  const LumSliderTrackShape({required this.active, required this.inactive, this.origin});
 
-  final List<Color> colors;
+  final Color active;
   final Color inactive;
   final double? origin;
 
@@ -38,14 +40,13 @@ class GlowSliderTrackShape extends SliderTrackShape with BaseSliderTrackShape {
     final start = origin == null ? (rtl ? rect.right : rect.left) : atFraction(origin!);
     final left = start < thumbCenter.dx ? start : thumbCenter.dx;
     final right = start < thumbCenter.dx ? thumbCenter.dx : start;
-    final active = Rect.fromLTRB(left, rect.top - 0.5, right, rect.bottom + 0.5);
+    final activeRect = Rect.fromLTRB(left, rect.top - 0.5, right, rect.bottom + 0.5);
     final opacity = isEnabled ? 1.0 : 0.4;
-    if (active.width > 0.5) {
-      final paint = Paint()
-        ..shader = LinearGradient(
-          colors: [for (final c in colors) c.withValues(alpha: c.a * opacity)],
-        ).createShader(rtl ? Rect.fromLTRB(rect.left, rect.top, rect.right, rect.bottom) : rect);
-      canvas.drawRRect(RRect.fromRectAndRadius(active, radius), paint);
+    if (activeRect.width > 0.5) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(activeRect, radius),
+        Paint()..color = active.withValues(alpha: opacity),
+      );
     }
     if (origin != null) {
       // Tick at the neutral value.
@@ -58,12 +59,12 @@ class GlowSliderTrackShape extends SliderTrackShape with BaseSliderTrackShape {
   }
 }
 
-/// Gradient orb thumb with a light rim and a soft glow while dragged.
-class GlowSliderThumbShape extends SliderComponentShape {
-  const GlowSliderThumbShape({required this.colors, required this.glow, this.radius = 10});
+/// Solid lumen thumb: a calm disc that grows a hair while dragged, with a
+/// precision rim. No glow, no gradient.
+class LumSliderThumbShape extends SliderComponentShape {
+  const LumSliderThumbShape({required this.color, this.radius = 9});
 
-  final List<Color> colors;
-  final Color glow;
+  final Color color;
   final double radius;
 
   @override
@@ -87,32 +88,29 @@ class GlowSliderThumbShape extends SliderComponentShape {
     final canvas = context.canvas;
     final r = radius + activationAnimation.value * 2;
     final enabled = enableAnimation.value > 0.5;
+    final paint = Paint()
+      ..color = enabled ? color : color.withValues(alpha: 0.35)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, r, paint);
+    // Precision rim: 1 px lighter line, plus a hairline outer ring while
+    // active so the thumb reads as "grabbed".
     canvas.drawCircle(
       center,
-      r + 4,
+      r - 0.75,
       Paint()
-        ..color = glow.withValues(alpha: glow.a * (0.45 + 0.55 * activationAnimation.value))
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..color = const Color(0x26FFFFFF),
     );
-    final rect = Rect.fromCircle(center: center, radius: r);
-    canvas
-      ..drawCircle(
+    if (activationAnimation.value > 0.01) {
+      canvas.drawCircle(
         center,
-        r,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: enabled ? colors : [const Color(0xFF8A8FA8), const Color(0xFF6A6F88)],
-          ).createShader(rect),
-      )
-      ..drawCircle(
-        center,
-        r - 0.75,
+        r + 4,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = const Color(0xCCFFFFFF),
+          ..color = color.withValues(alpha: 0.5 * activationAnimation.value),
       );
+    }
   }
 }

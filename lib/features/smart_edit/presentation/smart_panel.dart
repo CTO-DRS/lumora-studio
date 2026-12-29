@@ -87,13 +87,13 @@ class _SmartPanelState extends ConsumerState<SmartPanel> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: GlassContainer(
+          child: Panel(
             radius: 22,
-            fill: t.glassFill,
+            fill: t.panel,
             padding: const EdgeInsetsDirectional.fromSTEB(14, 2, 4, 2),
             child: Row(
               children: [
-                Icon(Icons.tips_and_updates_outlined, size: 20, color: t.violet),
+                Icon(Icons.tips_and_updates_outlined, size: 20, color: t.indigo),
                 const SizedBox(width: 8),
                 Expanded(
                   child: TextField(
@@ -122,15 +122,15 @@ class _SmartPanelState extends ConsumerState<SmartPanel> {
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(colors: t.primaryGradient),
+                      color: t.lumen,
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: _running
-                        ? const Padding(
-                            padding: EdgeInsets.all(9),
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        ? Padding(
+                            padding: const EdgeInsets.all(9),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: t.lumenInk),
                           )
-                        : const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 20),
+                        : Icon(Icons.arrow_upward_rounded, color: t.lumenInk, size: 20),
                   ),
                 ),
               ],
@@ -161,7 +161,7 @@ class _SmartPanelState extends ConsumerState<SmartPanel> {
             padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
             child: Row(
               children: [
-                Icon(Icons.redo_outlined, size: 15, color: t.violet),
+                Icon(Icons.redo_outlined, size: 15, color: t.indigo),
                 const SizedBox(width: 6),
                 Text(l.smartNextTitle, style: theme.textTheme.labelLarge),
               ],
@@ -193,7 +193,7 @@ class _SmartPanelState extends ConsumerState<SmartPanel> {
             padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
             child: Row(
               children: [
-                Icon(Icons.auto_awesome, size: 15, color: t.violet),
+                Icon(Icons.auto_awesome, size: 15, color: t.indigo),
                 const SizedBox(width: 6),
                 Text(l.smartSuggestions, style: theme.textTheme.labelLarge),
               ],
@@ -242,10 +242,10 @@ class _SmartPanelState extends ConsumerState<SmartPanel> {
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
           child: Row(
             children: [
-              Icon(Icons.lock_outline, size: 13, color: t.textMuted),
+              Icon(Icons.lock_outline, size: 13, color: t.inkMuted),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(l.smartOnDevice, style: theme.textTheme.bodySmall?.copyWith(color: t.textMuted)),
+                child: Text(l.smartOnDevice, style: theme.textTheme.bodySmall?.copyWith(color: t.inkMuted)),
               ),
             ],
           ),
@@ -283,9 +283,9 @@ class SelectionPanel extends ConsumerWidget {
             onTap: onTap,
             child: Opacity(
               opacity: onTap == null ? 0.45 : 1,
-              child: GlassContainer(
+              child: Panel(
                 radius: 18,
-                fill: t.glassFill,
+                fill: t.panel,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -408,13 +408,13 @@ class SelectionPanel extends ConsumerWidget {
             ),
             action(
               Icons.content_cut,
-              t.violet,
+              t.indigo,
               l.selectCutOut,
               ready ? () => ctrl.applySelection(SelectionAction.cutOut) : null,
             ),
             action(
               Icons.tune,
-              t.blue,
+              t.azure,
               l.selectAdjust,
               ready ? () => ctrl.applySelection(SelectionAction.adjust) : null,
             ),
@@ -483,7 +483,7 @@ class _CommandHistorySection extends ConsumerWidget {
             avatar: Icon(
               starred ? Icons.star_rounded : Icons.history_rounded,
               size: 14,
-              color: starred ? t.apricot : t.textMuted,
+              color: starred ? t.lime : t.inkMuted,
             ),
             label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             tooltip: starred ? l.smartHistoryHint : null,
@@ -525,7 +525,7 @@ class _CommandHistorySection extends ConsumerWidget {
         section(
           l.smartRecent,
           book.recents,
-          trailing: GlassIconButton(
+          trailing: LumIconButton(
             icon: Icons.delete_sweep_outlined,
             size: 18,
             tooltip: l.smartClearHistory,
@@ -545,7 +545,7 @@ class _CommandHistorySection extends ConsumerWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Text(
               l.smartHistoryHint,
-              style: theme.textTheme.bodySmall?.copyWith(color: t.textMuted, fontSize: 11),
+              style: theme.textTheme.bodySmall?.copyWith(color: t.inkMuted, fontSize: 11),
             ),
           ),
         ),

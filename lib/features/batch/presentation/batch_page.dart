@@ -127,7 +127,11 @@ class _BatchPageState extends ConsumerState<BatchPage> {
         Haptics.medium();
         final l = context.l10n;
         final ok = _status.values.where((s) => s == BatchItemStatus.done).length;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.batchDone(ok, _paths.length))));
+        showLumToast(
+          context,
+          l.batchDone(ok, _paths.length),
+          tone: ok == _paths.length ? LumToastTone.success : LumToastTone.danger,
+        );
       }
     }
   }
@@ -144,7 +148,7 @@ class _BatchPageState extends ConsumerState<BatchPage> {
     return LumoraBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: GlassAppBar(title: Text(l.batchEdit)),
+        appBar: LumAppBar(title: Text(l.batchEdit)),
         floatingActionButton: _paths.isEmpty
             ? null
             : FloatingActionButton.extended(
@@ -241,8 +245,20 @@ class _BatchPageState extends ConsumerState<BatchPage> {
                 padding: const EdgeInsets.all(32),
                 child: Column(
                   children: [
-                    const Icon(Icons.burst_mode_outlined, size: 64),
-                    const SizedBox(height: 12),
+                    Panel(
+                      radius: 24,
+                      fill: context.lumora.panel,
+                      child: BracketFrame(
+                        inset: 14,
+                        bracketLength: 20,
+                        thickness: 2,
+                        child: Padding(
+                          padding: const EdgeInsets.all(30),
+                          child: ToolOrb(icon: Icons.burst_mode_outlined, color: context.lumora.teal, size: 64),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
                     Text(l.batchIntro, textAlign: TextAlign.center),
                   ],
                 ),
@@ -278,7 +294,7 @@ class _BatchPageState extends ConsumerState<BatchPage> {
                                 height: 18,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               ),
-                              BatchItemStatus.done => Icon(Icons.check, color: context.lumora.mint, size: 18),
+                              BatchItemStatus.done => Icon(Icons.check, color: context.lumora.success, size: 18),
                               _ => Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error, size: 18),
                             },
                           ),

@@ -1421,4 +1421,145 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiBrowEnhance => 'Enhance brows';
+
+  @override
+  String get statProjects => 'Projects';
+
+  @override
+  String get statPhotos => 'Photos';
+
+  @override
+  String get statVideos => 'Videos';
+
+  @override
+  String get scanExportTitle => 'Export scan';
+
+  @override
+  String get scanExportHint => 'Built on your device from the enhanced pages — nothing is uploaded.';
+
+  @override
+  String get scanPages => 'Pages';
+
+  @override
+  String get scanFormatPdf => 'PDF document';
+
+  @override
+  String get scanFormatJpg => 'Images (JPG)';
+
+  @override
+  String get scanSaveProject => 'Save to projects';
+
+  @override
+  String get scanSavedProject => 'Scan saved to your projects';
+
+  @override
+  String get scanDetection => 'Detection';
+
+  @override
+  String get autoPets => 'Pets';
+
+  @override
+  String get autoFood => 'Food';
+
+  @override
+  String get autoNature => 'Nature';
+
+  @override
+  String get autoCity => 'City';
+
+  @override
+  String get autoVehicle => 'Vehicle';
+
+  @override
+  String get autoPlant => 'Plants';
+
+  @override
+  String get sortNewest => 'Newest first';
+
+  @override
+  String get sortOldest => 'Oldest first';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get searchTools => 'Tools';
+
+  @override
+  String get camTitle => 'Camera';
+
+  @override
+  String get camPhoto => 'Photo';
+
+  @override
+  String get camVideo => 'Video';
+
+  @override
+  String get camFlash => 'Flash';
+
+  @override
+  String get camGrid => 'Grid';
+
+  @override
+  String get camTimer => 'Timer';
+
+  @override
+  String get camShutter => 'Shutter';
+
+  @override
+  String get camSwitch => 'Switch camera';
+
+  @override
+  String get camStarting => 'Starting the camera…';
+
+  @override
+  String get camUnavailable => 'The camera is unavailable right now.';
+
+  @override
+  String get camNoCameras => 'No camera was found on this device.';
+
+  @override
+  String get camUnavailableBody => 'If a camera permission was denied, enable it in system settings and retry.';
+
+  @override
+  String get camCaptured => 'Captured';
+
+  @override
+  String get camRetake => 'Retake';
+
+  @override
+  String get camClipSaved => 'Clip saved — find it in Projects';
+
+  @override
+  String get camSubtitle => 'Pro capture, in your studio';
+
+  @override
+  String get settingsCamera => 'Camera';
+
+  @override
+  String get camSaveShots => 'Save shots to gallery';
+
+  @override
+  String get camSaveShotsHint => 'Mirror every capture into your device gallery';
+
+  @override
+  String get camResolution => 'Capture resolution';
+
+  @override
+  String get camResMax => 'Maximum';
+
+  @override
+  String get camProFinish => 'Pro finish';
+
+  @override
+  String get camProFinishHint => 'Auto levels, white balance and vibrance on every capture';
+
+  @override
+  String get camAspect => 'Framing';
+
+  @override
+  String get vidFadeIn => 'Fade-in';
+
+  @override
+  String get vidFadeOut => 'Fade-out';
 }

@@ -4,8 +4,8 @@ import 'package:lumora/core/utils/l10n_ext.dart';
 import 'package:lumora/features/home/presentation/launchers.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The tabbed root of the app: Home, Templates, Projects and Settings with
-/// a floating glass navigation bar and a raised "Create" button.
+/// The tabbed root of the app: Home, Templates, Projects and Settings on a
+/// floating bench bar with the raised Create tile.
 class AppShell extends StatelessWidget {
   const AppShell({required this.shell, super.key});
 
@@ -19,20 +19,20 @@ class AppShell extends StatelessWidget {
         backgroundColor: Colors.transparent,
         extendBody: true,
         body: shell,
-        bottomNavigationBar: GlassNavBar(
+        bottomNavigationBar: LumNavBar(
           selectedIndex: shell.currentIndex,
           createLabel: l.create,
           onCreate: () => showCreateSheet(context),
           onSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
           items: [
-            GlassNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: l.navHome),
-            GlassNavItem(
+            NavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: l.navHome),
+            NavItem(
               icon: Icons.auto_awesome_mosaic_outlined,
               selectedIcon: Icons.auto_awesome_mosaic,
               label: l.navTemplates,
             ),
-            GlassNavItem(icon: Icons.folder_outlined, selectedIcon: Icons.folder_rounded, label: l.navProjects),
-            GlassNavItem(icon: Icons.settings_outlined, selectedIcon: Icons.settings, label: l.settings),
+            NavItem(icon: Icons.folder_outlined, selectedIcon: Icons.folder_rounded, label: l.navProjects),
+            NavItem(icon: Icons.settings_outlined, selectedIcon: Icons.settings, label: l.settings),
           ],
         ),
       ),

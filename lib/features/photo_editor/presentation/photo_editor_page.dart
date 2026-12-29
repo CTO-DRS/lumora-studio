@@ -214,9 +214,9 @@ class _PhotoEditorPageState extends ConsumerState<PhotoEditorPage> {
                               padding: const EdgeInsetsDirectional.fromSTEB(0, 8, 12, 12),
                               child: SizedBox(
                                 width: 380,
-                                child: GlassContainer(
-                                  radius: 26,
-                                  fill: context.lumora.glassFillStrong,
+                                child: Panel(
+                                  radius: LumoraTokens.rBar,
+                                  fill: context.lumora.panelRaised,
                                   child: Column(
                                     children: [
                                       Expanded(
@@ -241,12 +241,12 @@ class _PhotoEditorPageState extends ConsumerState<PhotoEditorPage> {
                     Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 0), child: topBar),
                     Expanded(child: canvas),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: GlassContainer(
-                        radius: 26,
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: Panel(
+                        radius: LumoraTokens.rBar,
                         height: panelHeight,
-                        fill: context.lumora.glassFillStrong,
-                        padding: const EdgeInsets.only(top: 10),
+                        fill: context.lumora.panelRaised,
+                        padding: const EdgeInsets.only(top: 8),
                         child: panel,
                       ),
                     ),
@@ -317,13 +317,13 @@ class _PhotoEditorPageState extends ConsumerState<PhotoEditorPage> {
       await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l.exported),
-        action: SnackBarAction(
-          label: l.share,
-          onPressed: () => SharePlus.instance.share(ShareParams(files: [XFile(file.path)])),
-        ),
+    showLumToast(
+      context,
+      l.exported,
+      tone: LumToastTone.success,
+      action: SnackBarAction(
+        label: l.share,
+        onPressed: () => SharePlus.instance.share(ShareParams(files: [XFile(file.path)])),
       ),
     );
   }
@@ -378,6 +378,8 @@ class _ExportSheetState extends State<ExportSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            LumSheetHeader(title: l.export, subtitle: l.photoPreview),
+            const SizedBox(height: 8),
             Text(l.exportSize, style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(
@@ -485,22 +487,18 @@ class _MoreMenu extends ConsumerWidget {
       tooltip: l.more,
       padding: EdgeInsets.zero,
       child: const IgnorePointer(
-        child: GlassIconButton(icon: Icons.more_horiz, size: 38, onPressed: _noop),
+        child: LumIconButton(icon: Icons.more_horiz, size: 38, onPressed: _noop),
       ),
       onSelected: (v) async {
         switch (v) {
           case 'copy':
             await ctrl.copyEdits();
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.editsCopied)));
-            }
+            if (context.mounted) showLumToast(context, l.editsCopied, tone: LumToastTone.beam);
           case 'paste':
             final opts = await showPasteOptions(context);
             if (opts != null) {
               ctrl.pasteEdits(options: opts);
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.editsPasted)));
-              }
+              if (context.mounted) showLumToast(context, l.editsPasted, tone: LumToastTone.beam);
             }
           case 'preset':
             if (context.mounted) await savePresetDialog(context, ref);
@@ -510,7 +508,7 @@ class _MoreMenu extends ConsumerWidget {
             ctrl.toggleClipping();
           case 'save':
             await ctrl.save();
-            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.saved)));
+            if (context.mounted) showLumToast(context, l.saved, tone: LumToastTone.success);
           case 'reset':
             ctrl.resetAll();
         }
@@ -607,11 +605,17 @@ class _EditorTopBar extends ConsumerWidget {
     final s = state;
     final ctrl = ref.read(photoEditorControllerProvider.notifier);
     const gap = SizedBox(width: 6);
-    return GlassTopBar(
+    return Container(
       height: 60,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      children: [
-        GlassIconButton(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(LumoraTokens.rBar),
+        color: context.lumora.panelRaised,
+        border: Border.all(color: context.lumora.hairline),
+      ),
+      child: Row(
+        children: [
+        LumIconButton(
           icon: Icons.arrow_back,
           size: 38,
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -620,7 +624,7 @@ class _EditorTopBar extends ConsumerWidget {
         gap,
         _MoreMenu(state: s),
         gap,
-        GlassIconButton(
+        LumIconButton(
           icon: Icons.history,
           size: 38,
           tooltip: l.history,
@@ -640,18 +644,19 @@ class _EditorTopBar extends ConsumerWidget {
               onTapUp: (_) => ctrl.setComparing(value: false),
               onTapCancel: () => ctrl.setComparing(value: false),
               child: IgnorePointer(
-                child: GlassIconButton(icon: Icons.compare, size: 38, selected: s.comparing, onPressed: () {}),
+                child: LumIconButton(icon: Icons.compare, size: 38, selected: s.comparing, onPressed: () {}),
               ),
             ),
           ),
         ),
         const Spacer(),
-        GlassIconButton(icon: Icons.undo, size: 38, tooltip: l.undo, onPressed: s.history.canUndo ? ctrl.undo : null),
+        LumIconButton(icon: Icons.undo, size: 38, tooltip: l.undo, onPressed: s.history.canUndo ? ctrl.undo : null),
         gap,
-        GlassIconButton(icon: Icons.redo, size: 38, tooltip: l.redo, onPressed: s.history.canRedo ? ctrl.redo : null),
+        LumIconButton(icon: Icons.redo, size: 38, tooltip: l.redo, onPressed: s.history.canRedo ? ctrl.redo : null),
         const SizedBox(width: 8),
-        GlowButton.small(label: l.export, onPressed: s.busy || s.rendered == null ? null : onExport),
+        LumButton.small(label: l.export, onPressed: s.busy || s.rendered == null ? null : onExport),
       ],
+      ),
     );
   }
 }
@@ -688,7 +693,7 @@ class _ToolBar extends StatelessWidget {
     final l = context.l10n;
     final t = context.lumora;
     Widget item(EditorTool tool, IconData icon, String label) =>
-        GlassToolTile(icon: icon, label: label, active: tool == selected, onTap: () => onSelect(tool));
+        ToolTile(icon: icon, label: label, active: tool == selected, onTap: () => onSelect(tool));
 
     final list = items(l);
     if (wrap) {
@@ -697,11 +702,11 @@ class _ToolBar extends StatelessWidget {
         child: Wrap(alignment: WrapAlignment.center, children: [for (final (t, i, label) in list) item(t, i, label)]),
       );
     }
-    return GlassContainer(
+    return Panel(
       blur: true,
-      radius: 26,
+      radius: LumoraTokens.rBar,
       height: 84,
-      fill: t.glassFillStrong,
+      fill: t.panelRaised.withValues(alpha: 0.94),
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),

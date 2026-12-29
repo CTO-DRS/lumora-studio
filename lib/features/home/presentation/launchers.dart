@@ -79,6 +79,13 @@ Future<void> _pushEditor(BuildContext context, String path, QuickAction? action,
   );
 }
 
+/// Opens Lumora Camera — the in-app professional capture screen. When
+/// [purpose] is scan, the captured frame is handed to the scanner; the
+/// video purpose hands the clip to the video editor.
+Future<String?> openLumoraCamera(BuildContext context, {CameraPurpose purpose = CameraPurpose.studio}) async {
+  return context.push<String>('/camera', extra: CameraArgs(purpose: purpose));
+}
+
 /// Picks one or more clips and opens the video editor.
 Future<void> pickAndEditVideo(BuildContext context) async {
   final files = await ImagePicker().pickMultiVideo();
@@ -87,15 +94,17 @@ Future<void> pickAndEditVideo(BuildContext context) async {
   }
 }
 
-/// The "Create" sheet of the centre navigation button.
+/// The "Create" sheet of the centre navigation button: a bench log of the
+/// five entry points, each with its tool ink and a lab-log index.
 Future<void> showCreateSheet(BuildContext context) async {
   final l = context.l10n;
   final t = context.lumora;
   final entries = <(IconData, Color, String, String, String)>[
-    (Icons.photo_outlined, t.violet, l.editPhoto, l.createPhotoSub, 'photo'),
-    (Icons.videocam_outlined, t.blue, l.editVideo, l.createVideoSub, 'video'),
-    (Icons.dashboard_outlined, t.rose, l.collage, l.createCollageSub, 'collage'),
-    (Icons.document_scanner_outlined, t.apricot, l.scanDocument, l.createScanSub, 'scan'),
+    (Icons.photo_camera_outlined, t.coral, l.camTitle, l.camSubtitle, 'camera'),
+    (Icons.photo_outlined, t.indigo, l.editPhoto, l.createPhotoSub, 'photo'),
+    (Icons.videocam_outlined, t.azure, l.editVideo, l.createVideoSub, 'video'),
+    (Icons.dashboard_outlined, t.pink, l.collage, l.createCollageSub, 'collage'),
+    (Icons.document_scanner_outlined, t.lime, l.scanDocument, l.createScanSub, 'scan'),
     (Icons.burst_mode_outlined, t.teal, l.batchEdit, l.createBatchSub, 'batch'),
   ];
   final choice = await showModalBottomSheet<String>(
@@ -111,16 +120,13 @@ Future<void> showCreateSheet(BuildContext context) async {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 4, bottom: 12),
-                child: Text(l.createTitle, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-              ),
-              for (final (icon, color, title, subtitle, id) in entries)
+              LumSheetHeader(title: l.createTitle, subtitle: l.tagline),
+              for (final (index, (icon, color, title, subtitle, id)) in entries.indexed)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: PressScale(
-                    child: GlassContainer(
-                      radius: 22,
+                    child: Panel(
+                      radius: LumoraTokens.rPanel,
                       child: Material(
                         type: MaterialType.transparency,
                         child: InkWell(
@@ -132,7 +138,7 @@ Future<void> showCreateSheet(BuildContext context) async {
                             padding: const EdgeInsets.all(12),
                             child: Row(
                               children: [
-                                GlowIconOrb(icon: icon, color: color, size: 46),
+                                ToolOrb(icon: icon, color: color, size: 44),
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: Column(
@@ -140,14 +146,21 @@ Future<void> showCreateSheet(BuildContext context) async {
                                     children: [
                                       Text(
                                         title,
-                                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
                                       ),
                                       const SizedBox(height: 2),
-                                      Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: t.textMuted)),
+                                      Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(color: t.inkMuted)),
                                     ],
                                   ),
                                 ),
-                                Icon(Icons.chevron_right, color: t.textMuted),
+                                const SizedBox(width: 10),
+                                Text(
+                                  '0${index + 1}',
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: t.inkFaint,
+                                    fontFamily: kLumoraMonoFont,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -164,6 +177,8 @@ Future<void> showCreateSheet(BuildContext context) async {
   );
   if (choice == null || !context.mounted) return;
   switch (choice) {
+    case 'camera':
+      await openLumoraCamera(context);
     case 'photo':
       await pickAndEditPhoto(context);
     case 'video':

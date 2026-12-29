@@ -39,7 +39,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 final String? _out = Platform.environment['LUMORA_SCREENSHOTS'];
 final String _assets = Platform.environment['LUMORA_SHOT_ASSETS'] ?? '/tmp/lumora_shots';
-final String _fonts = Platform.environment['LUMORA_FONTS'] ?? '/tmp/fonts';
+final String _fonts = Platform.environment['LUMORA_FONTS'] ?? '/tmp/lumora-work/assets/fonts';
 final String _locale = Platform.environment['LUMORA_SHOT_LOCALE'] ?? 'ar';
 const _size = Size(390, 844);
 const _dpr = 2.0;
@@ -56,20 +56,18 @@ Future<void> _loadFonts() async {
     await loader.load();
   }
 
-  const engineFonts = '/tmp/flutter/engine/src/flutter/txt/third_party/fonts';
-  // Arabic glyphs fall back within the family, so both scripts render.
-  // Tajawal covers Latin and Arabic (the test engine has no per-glyph
-  // system fallback), registered as the theme's default family.
-  final tajawal = [
-    for (final w in ['Light', 'Regular', 'Medium', 'Bold', 'ExtraBold', 'Black']) '$_fonts/Tajawal-$w.ttf',
+  // The app's own identity faces: IBM Plex Sans Arabic carries both
+  // scripts (Latin shapes included); Plex Mono drives the readouts.
+  final plex = [
+    for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold']) '$_fonts/IBMPlexSansArabic-$w.ttf',
   ];
-  await family(
-    'Roboto',
-    tajawal.where((f) => File(f).existsSync()).isEmpty
-        ? ['$engineFonts/Roboto-Regular.ttf', '$engineFonts/Roboto-Medium.ttf']
-        : tajawal,
-  );
-  await family('MaterialIcons', ['/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
+  final usable = plex.where((f) => File(f).existsSync()).toList();
+  await family('IBMPlexSansArabic', usable.isEmpty ? const [] : usable);
+  await family('IBMPlexMono', [
+    if (File('$_fonts/IBMPlexMono-Regular.ttf').existsSync()) '$_fonts/IBMPlexMono-Regular.ttf',
+    if (File('$_fonts/IBMPlexMono-Medium.ttf').existsSync()) '$_fonts/IBMPlexMono-Medium.ttf',
+  ]);
+  await family('MaterialIcons', ['/tmp/flutter-sdk/3.50.4/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
 }
 
 void _device(WidgetTester tester) {
@@ -316,11 +314,15 @@ void main() {
     );
     await _settle(tester);
     final l = AppLocalizations.of(tester.element(find.byType(Scaffold).first));
-    await tester.dragUntilVisible(find.text(l.aiToolsShort), find.byType(ListView).first, const Offset(250, 0));
+    await tester.dragUntilVisible(
+      find.text(l.aiToolsShort),
+      find.byType(ListView).first,
+      _locale == 'ar' ? const Offset(250, 0) : const Offset(-250, 0),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text(l.aiToolsShort));
     await tester.pumpAndSettle();
-    final container = ProviderScope.containerOf(tester.element(find.text(l.aiToolsTitle)));
+    final container = ProviderScope.containerOf(tester.element(find.text(l.aiToolsTitle).first));
     container.read(modelDownloadProgressProvider.notifier).set(ModelRegistry.u2netp.id, 0.38);
     await _settle(tester);
     await _capture(tester, 'actual_ai${_locale == 'ar' ? '' : '_$_locale'}');

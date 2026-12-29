@@ -18,6 +18,19 @@ Future<ProviderContainer> _boot([Map<String, Object> initial = const {}]) async 
 }
 
 void main() {
+  test('camera settings default to grid on, pro finish on, max resolution', () async {
+    SharedPreferences.setMockInitialValues({});
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    // Trigger the build, then wait for the async load.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final loaded = container.read(settingsControllerProvider);
+    expect(loaded.loaded, isTrue);
+    expect(loaded.cameraGrid, isTrue);
+    expect(loaded.cameraProFinish, isTrue);
+    expect(loaded.cameraResolution, CameraResolution.max);
+  });
+
   test('fresh install: defaults, and the first-run tips are still to be shown', () async {
     final c = await _boot();
     final s = c.read(settingsControllerProvider);

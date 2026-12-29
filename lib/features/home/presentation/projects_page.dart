@@ -14,6 +14,7 @@ class ProjectsPage extends StatefulWidget {
 
 class _ProjectsPageState extends State<ProjectsPage> {
   ProjectFilter _filter = ProjectFilter.all;
+  ProjectSort _sort = ProjectSort.newest;
   final _search = TextEditingController();
 
   @override
@@ -28,7 +29,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: GlassAppBar(title: Text(l.allProjects), showBack: false),
+      appBar: LumAppBar(title: Text(l.allProjects), showBack: false),
       body: CustomScrollView(
         slivers: [
           SliverPadding(
@@ -61,7 +62,27 @@ class _ProjectsPageState extends State<ProjectsPage> {
               ),
             ),
           ),
-          ProjectsSliver(filter: _filter, query: _search.text, onEmptyOpen: () => pickAndEditPhoto(context)),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                children: [
+                  const AccentTick(height: 12, width: 3),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(l.allProjects, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.lumora.inkMuted)),
+                  ),
+                  ProjectSortButton(value: _sort, onChanged: (s) => setState(() => _sort = s)),
+                ],
+              ),
+            ),
+          ),
+          ProjectsSliver(
+            filter: _filter,
+            query: _search.text,
+            sort: _sort,
+            onEmptyOpen: () => pickAndEditPhoto(context),
+          ),
           SliverToBoxAdapter(child: SizedBox(height: bottom + 24)),
         ],
       ),

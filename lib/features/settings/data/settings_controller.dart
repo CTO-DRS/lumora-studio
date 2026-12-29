@@ -6,6 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'settings_controller.g.dart';
 
+/// Capture resolution for the in-app camera, mapped to the platform
+/// preset. `max` asks the sensor for everything it can give.
+enum CameraResolution { max, ultraHigh, veryHigh, high }
+
 class AppSettings {
   const AppSettings({
     this.locale,
@@ -17,6 +21,10 @@ class AppSettings {
     this.haptics = true,
     this.aiAcceleration = false,
     this.onboardingDone = true,
+    this.cameraGrid = true,
+    this.cameraSaveToGallery = false,
+    this.cameraProFinish = true,
+    this.cameraResolution = CameraResolution.max,
     this.loaded = false,
   });
 
@@ -39,6 +47,15 @@ class AppSettings {
   /// Whether the first-run tips were shown.
   final bool onboardingDone;
 
+  /// In-app camera: thirds grid overlay and gallery mirroring.
+  final bool cameraGrid;
+  final bool cameraSaveToGallery;
+
+  /// Conservative auto-develop (levels + WB + vibrance) applied to camera
+  /// stills at capture time.
+  final bool cameraProFinish;
+  final CameraResolution cameraResolution;
+
   /// True once the persisted values were read.
   final bool loaded;
 
@@ -52,6 +69,10 @@ class AppSettings {
     bool? haptics,
     bool? aiAcceleration,
     bool? onboardingDone,
+    bool? cameraGrid,
+    bool? cameraSaveToGallery,
+    bool? cameraProFinish,
+    CameraResolution? cameraResolution,
     bool? loaded,
   }) => AppSettings(
     locale: locale != null ? locale() : this.locale,
@@ -63,6 +84,10 @@ class AppSettings {
     haptics: haptics ?? this.haptics,
     aiAcceleration: aiAcceleration ?? this.aiAcceleration,
     onboardingDone: onboardingDone ?? this.onboardingDone,
+    cameraGrid: cameraGrid ?? this.cameraGrid,
+    cameraSaveToGallery: cameraSaveToGallery ?? this.cameraSaveToGallery,
+    cameraProFinish: cameraProFinish ?? this.cameraProFinish,
+    cameraResolution: cameraResolution ?? this.cameraResolution,
     loaded: loaded ?? this.loaded,
   );
 }
@@ -98,6 +123,11 @@ class SettingsController extends _$SettingsController {
       aiAcceleration: prefs.getBool('aiAcceleration') ?? false,
       // Existing installs (who already have preferences) skip the tips.
       onboardingDone: prefs.getBool('onboardingDone') ?? prefs.containsKey('exportQuality'),
+      cameraGrid: prefs.getBool('cameraGrid') ?? true,
+      cameraSaveToGallery: prefs.getBool('cameraSaveToGallery') ?? false,
+      cameraProFinish: prefs.getBool('cameraProFinish') ?? true,
+      cameraResolution:
+          CameraResolution.values[(prefs.getInt('cameraResolution') ?? 0).clamp(0, CameraResolution.values.length - 1)],
       loaded: true,
     );
     Haptics.enabled = state.haptics;
@@ -144,6 +174,21 @@ class SettingsController extends _$SettingsController {
     await _loaded;
     state = state.copyWith(aiAcceleration: enabled);
     await (await _prefs).setBool('aiAcceleration', enabled);
+  }
+
+  Future<void> setCamera({bool? grid, bool? saveToGallery, bool? proFinish, CameraResolution? resolution}) async {
+    await _loaded;
+    state = state.copyWith(
+      cameraGrid: grid,
+      cameraSaveToGallery: saveToGallery,
+      cameraProFinish: proFinish,
+      cameraResolution: resolution,
+    );
+    final prefs = await _prefs;
+    await prefs.setBool('cameraGrid', state.cameraGrid);
+    await prefs.setBool('cameraSaveToGallery', state.cameraSaveToGallery);
+    await prefs.setBool('cameraProFinish', state.cameraProFinish);
+    await prefs.setInt('cameraResolution', state.cameraResolution.index);
   }
 
   Future<void> setOnboardingDone({bool done = true}) async {

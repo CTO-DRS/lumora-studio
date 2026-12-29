@@ -3,13 +3,14 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
-
 import 'package:flutter/foundation.dart';
 import 'package:gal/gal.dart';
 import 'package:image/image.dart' as img;
+import 'package:intl/intl.dart';
 import 'package:lumora/core/diagnostics/crash_log.dart';
 import 'package:lumora/core/providers.dart';
 import 'package:lumora/features/ai/domain/model_registry.dart';
+import 'package:lumora/features/ai/domain/scene_tags.dart';
 import 'package:lumora/features/ai/pipelines/ai_pipelines.dart';
 import 'package:lumora/features/ai/pipelines/face_pipeline.dart';
 import 'package:lumora/features/ai/pipelines/sky_pipeline.dart';
@@ -35,13 +36,19 @@ import 'package:lumora/features/photo_editor/engine/overlay_painter.dart';
 import 'package:lumora/features/photo_editor/engine/photo_renderer.dart';
 import 'package:lumora/features/photo_editor/engine/pixel_ops.dart';
 import 'package:lumora/features/photo_editor/engine/preset_thumbnails.dart';
+import 'package:lumora/features/settings/data/settings_controller.dart';
 import 'package:lumora/features/smart_edit/domain/edit_ops.dart';
 import 'package:lumora/features/smart_edit/domain/photo_analysis.dart';
+import 'package:lumora/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
+
+
+
+
 
 part 'photo_editor_controller.g.dart';
 
@@ -137,6 +144,7 @@ class PhotoEditorState {
     this.selectOverlay,
     this.hasSelection = false,
     this.suggestions = const [],
+    this.sceneTag,
     this.lastSmartPlan,
     this.selectMode = SelectPromptMode.tap,
     this.selectCandidates = const [],
@@ -201,6 +209,10 @@ class PhotoEditorState {
   /// One-tap fixes for the current photo (best first).
   final List<Suggestion> suggestions;
 
+  /// Dominant scene tag from the (optional) on-device classifier — used for
+  /// the smart project name on first save.
+  final SceneTag? sceneTag;
+
   /// The smart plan applied most recently — the Smart bar offers follow-up
   /// commands based on it (see next_commands.dart).
   final SmartEditPlan? lastSmartPlan;
@@ -252,6 +264,7 @@ class PhotoEditorState {
     ui.Image? Function()? selectOverlay,
     bool? hasSelection,
     List<Suggestion>? suggestions,
+    SceneTag? sceneTag,
     SmartEditPlan? Function()? lastSmartPlan,
     SelectPromptMode? selectMode,
     List<double>? selectCandidates,
@@ -287,6 +300,7 @@ class PhotoEditorState {
     selectOverlay: selectOverlay != null ? selectOverlay() : this.selectOverlay,
     hasSelection: hasSelection ?? this.hasSelection,
     suggestions: suggestions ?? this.suggestions,
+    sceneTag: sceneTag ?? this.sceneTag,
     lastSmartPlan: lastSmartPlan != null ? lastSmartPlan() : this.lastSmartPlan,
     selectMode: selectMode ?? this.selectMode,
     selectCandidates: selectCandidates ?? this.selectCandidates,
@@ -990,6 +1004,8 @@ class PhotoEditorController extends _$PhotoEditorController {
         if (await ref.read(modelManagerProvider).isInstalled(ModelRegistry.mobilenetScene)) {
           final scene = await ref.read(sceneClassifierPipelineProvider).run(RgbaImage(w, h, data.buffer.asUint8List()));
           suggestions = suggestFixes(analysis, scene: scene);
+          final tags = scene.activeTags;
+          if (tags.isNotEmpty) state = state.copyWith(sceneTag: tags.first);
         }
       } on Object catch (e, st) {
         CrashLog.instance.record('scene', '$e', st);
@@ -1298,8 +1314,45 @@ class PhotoEditorController extends _$PhotoEditorController {
     }
     await ref
         .read(projectRepositoryProvider)
-        .savePhoto(id: id, sourcePath: src, state: state.edit, thumbnailPath: thumb);
+        .savePhoto(
+          id: id,
+          sourcePath: src,
+          state: state.edit,
+          // Smart name (v3.2): on the first save only, a detected scene gives
+          // the project a human label ("طبيعة · 29 ديسمبر"). Later saves keep
+          // whatever name the user has — renames are never clobbered.
+          name: _smartName(),
+          thumbnailPath: thumb,
+        );
   }
+
+  /// Scene-based name for the first save; null once applied or when the
+  /// classifier found nothing.
+  String? _smartName() {
+    if (_autoNamed || state.sceneTag == null) return null;
+    _autoNamed = true;
+    final tag = switch (state.sceneTag!) {
+      SceneTag.pets => 'autoPets',
+      SceneTag.food => 'autoFood',
+      SceneTag.nature => 'autoNature',
+      SceneTag.city => 'autoCity',
+      SceneTag.vehicle => 'autoVehicle',
+      SceneTag.plant => 'autoPlant',
+    };
+    final locale = ref.read(settingsControllerProvider).locale ?? ui.PlatformDispatcher.instance.locale;
+    final l = lookupAppLocalizations(locale);
+    final date = DateFormat.yMMMd(locale.toLanguageTag()).format(DateTime.now());
+    return '${switch (tag) {
+      'autoPets' => l.autoPets,
+      'autoFood' => l.autoFood,
+      'autoNature' => l.autoNature,
+      'autoCity' => l.autoCity,
+      'autoVehicle' => l.autoVehicle,
+      _ => l.autoPlant,
+    }} · $date';
+  }
+
+  bool _autoNamed = false;
 
   // --------------------------------------------------------------- render
 

@@ -23,17 +23,13 @@ class SettingsPage extends ConsumerWidget {
     final c = ref.read(settingsControllerProvider.notifier);
     final storage = ref.watch(_storageProvider);
     final l = context.l10n;
-    final theme = Theme.of(context);
     Widget header(String text) => Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 20, 8, 8),
-      child: Text(
-        text,
-        style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
-      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(6, 22, 6, 8),
+      child: SectionTitle(text),
     );
-    // A frosted group of settings rows (no blur: it scrolls).
-    Widget group(List<Widget> children) => GlassContainer(
-      radius: 22,
+    // A matte group of settings rows (no blur: it scrolls).
+    Widget group(List<Widget> children) => Panel(
+      radius: LumoraTokens.rPanel,
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Material(
         type: MaterialType.transparency,
@@ -43,7 +39,7 @@ class SettingsPage extends ConsumerWidget {
     final sizes = <int?>[null, 4096, 3000, 2048, 1080];
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: GlassAppBar(
+      appBar: LumAppBar(
         title: Text(l.settings),
         leading: const Padding(padding: EdgeInsetsDirectional.only(start: 2), child: AppLogo(size: 40)),
       ),
@@ -135,6 +131,41 @@ class SettingsPage extends ConsumerWidget {
               onChanged: (v) => c.setExport(keepExif: v),
             ),
           ]),
+          header(l.settingsCamera),
+          group([
+            ListTile(
+              leading: const Icon(Icons.grid_on_outlined),
+              title: Text(l.camGrid),
+              trailing: Switch(value: s.cameraGrid, onChanged: (v) => c.setCamera(grid: v)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.save_outlined),
+              title: Text(l.camSaveShots),
+              subtitle: Text(l.camSaveShotsHint),
+              trailing: Switch(value: s.cameraSaveToGallery, onChanged: (v) => c.setCamera(saveToGallery: v)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_fix_high_outlined),
+              title: Text(l.camProFinish),
+              subtitle: Text(l.camProFinishHint),
+              trailing: Switch(value: s.cameraProFinish, onChanged: (v) => c.setCamera(proFinish: v)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.high_quality_outlined),
+              title: Text(l.camResolution),
+              trailing: DropdownButton<CameraResolution>(
+                value: s.cameraResolution,
+                underline: const SizedBox.shrink(),
+                items: [
+                  DropdownMenuItem(value: CameraResolution.max, child: Text(l.camResMax)),
+                  const DropdownMenuItem(value: CameraResolution.ultraHigh, child: Text('4K')),
+                  const DropdownMenuItem(value: CameraResolution.veryHigh, child: Text('1440p')),
+                  const DropdownMenuItem(value: CameraResolution.high, child: Text('1080p')),
+                ],
+                onChanged: (v) => c.setCamera(resolution: v),
+              ),
+            ),
+          ]),
           header(l.toolAi),
           group([
             SwitchListTile(
@@ -169,9 +200,7 @@ class SettingsPage extends ConsumerWidget {
                 final freed = await clearCache();
                 ref.invalidate(_storageProvider);
                 if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(l.cacheCleared(formatBytes(freed)))));
+                  showLumToast(context, l.cacheCleared(formatBytes(freed)), tone: LumToastTone.success);
                 }
               },
             ),

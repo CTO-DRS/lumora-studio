@@ -53,7 +53,7 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
     final text = _text;
     if (text == null || text.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: text));
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.copied)));
+    if (mounted) showLumToast(context, context.l10n.copied, tone: LumToastTone.beam);
   }
 
   Future<void> _share() async {
@@ -80,7 +80,7 @@ class _ErrorLogPageState extends State<ErrorLogPage> {
     return LumoraBackground(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: GlassAppBar(
+        appBar: LumAppBar(
           title: Text(l.errorLog),
           actions: [
             IconButton(tooltip: l.copy, onPressed: empty ? null : _copy, icon: const Icon(Icons.copy_all_outlined)),

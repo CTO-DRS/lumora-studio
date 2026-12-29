@@ -1,219 +1,250 @@
-import 'dart:ui' show lerpDouble;
-
 import 'package:material_ui/material_ui.dart';
 
-/// A soft background glow: a radial gradient centred at [alignment].
-@immutable
-class GlowBlob {
-  const GlowBlob(this.alignment, this.radius, this.color);
+/// The type face used for numeric readouts, counters and technical text.
+/// Part of the identity: values behave like lab meters, not prose.
+const String kLumoraMonoFont = 'IBMPlexMono';
 
-  final Alignment alignment;
-
-  /// Radius as a fraction of the shortest side of the area.
-  final double radius;
-  final Color color;
-}
-
-/// Lumora v1.2 design tokens ("calm glass"): frosted surfaces on a calm
-/// navy background, soft violet→blue accents and muted pastel tool colours.
+/// Lumora v3.1 design tokens — the "Ion" identity.
 ///
-/// Colours are deliberately desaturated so long editing sessions stay easy
-/// on the eyes. Glow is reserved for the active element and the main call
-/// to action. Read them with `context.lumora`.
+/// The chrome is a cool near-neutral graphite so the photo being edited is
+/// always the most colourful thing on screen. Colour is earned: a single
+/// electric cyan ("the beam") marks everything the system actively works
+/// with — the active tool, the primary action, the playhead, the focused
+/// field. Everything else stays quiet, layered by matte fills and 1 px
+/// hairlines; the canvas carries a faint cyan reactor glow at the top and a
+/// soft edge vignette, painted once.
+///
+/// Read them with `context.lumora`.
 @immutable
 class LumoraTokens extends ThemeExtension<LumoraTokens> {
   const LumoraTokens({
     required this.brightness,
     required this.background,
-    required this.blobs,
-    required this.glassFill,
-    required this.glassFillStrong,
-    required this.glassHighlight,
-    required this.sheetFill,
-    required this.borderColors,
-    required this.borderActiveColors,
-    required this.primaryGradient,
-    required this.heroGradient,
-    required this.glow,
-    required this.trackInactive,
-    required this.textMuted,
-    required this.blue,
-    required this.teal,
-    required this.rose,
+    required this.vignette,
+    required this.topLight,
+    required this.panel,
+    required this.panelRaised,
+    required this.panelSunken,
+    required this.overlay,
+    required this.hairline,
+    required this.hairlineStrong,
+    required this.ink,
+    required this.inkMuted,
+    required this.inkFaint,
+    required this.lumen,
+    required this.lumenDeep,
+    required this.lumenInk,
+    required this.focus,
+    required this.danger,
+    required this.success,
+    required this.info,
+    required this.indigo,
+    required this.coral,
     required this.mint,
-    required this.apricot,
-    required this.violet,
-    this.blurSigma = 18,
+    required this.azure,
+    required this.lime,
+    required this.pink,
+    required this.teal,
+    required this.trackInactive,
+    this.blurSigma = 20,
   });
 
   final Brightness brightness;
 
+  // --- Canvas ---------------------------------------------------------------
+
   /// Page background.
   final Color background;
 
-  /// Very faint static glows painted over [background].
-  final List<GlowBlob> blobs;
+  /// Edge darkening painted by [LumoraBackground] (dark mode) or a faint
+  /// warm shading (light mode). Alpha-only colour.
+  final Color vignette;
 
-  /// Translucent fill of glass cards (used without blur in lists).
-  final Color glassFill;
+  /// A faint cyan light across the top of the canvas (the reactor beam).
+  /// Alpha-only colour.
+  final Color topLight;
 
-  /// Fill of bars and panels that float over content.
-  final Color glassFillStrong;
+  // --- Matte surfaces (layered, opaque) --------------------------------------
 
-  /// Top-left sheen of glass surfaces.
-  final Color glassHighlight;
+  /// Cards, setting groups, list panels.
+  final Color panel;
 
-  /// Opaque-ish fill of bottom sheets, dialogs and menus.
-  final Color sheetFill;
+  /// Floating bars, the navigation rail, sheets that hover over content.
+  final Color panelRaised;
 
-  /// Hairline border gradient (violet → blue), ~40 % opacity.
-  final List<Color> borderColors;
+  /// Sunken wells: input fields, canvas mats, track beds.
+  final Color panelSunken;
 
-  /// Border of the selected / active element.
-  final List<Color> borderActiveColors;
+  /// Sheets, dialogs and menus — near-opaque so text never fights content.
+  final Color overlay;
 
-  /// Main call-to-action gradient. White text on it meets WCAG AA.
-  final List<Color> primaryGradient;
+  // --- Hairlines --------------------------------------------------------------
 
-  /// Low-alpha gradient of the home hero card.
-  final List<Color> heroGradient;
+  /// Default 1 px hairline.
+  final Color hairline;
 
-  /// Glow colour of the active element and the main CTA.
-  final Color glow;
+  /// Hairline of the selected / active element.
+  final Color hairlineStrong;
+
+  // --- Ink ---------------------------------------------------------------------
+
+  /// Primary text and icons.
+  final Color ink;
+
+  /// Secondary text and icons.
+  final Color inkMuted;
+
+  /// Tertiary text: placeholders, captions, disabled.
+  final Color inkFaint;
+
+  // --- Lumen (the single accent) ---------------------------------------------
+
+  /// The electric cyan beam: primary CTA fill, active tool fill, playhead.
+  final Color lumen;
+
+  /// Pressed state of [lumen].
+  final Color lumenDeep;
+
+  /// Text and icons placed ON the beam fill (deep cool ink).
+  final Color lumenInk;
+
+  /// Focus ring / attention border, always translucent.
+  final Color focus;
+
+  // --- Signal -------------------------------------------------------------------
+
+  final Color danger;
+  final Color success;
+  final Color info;
+
+  // --- Tool inks (muted film-emulsion palette) ---------------------------------
+  // Each editing tool family owns one ink. Icons sit on tinted tiles.
+
+  final Color indigo;
+  final Color coral;
+  final Color mint;
+  final Color azure;
+  final Color lime;
+  final Color pink;
+  final Color teal;
 
   final Color trackInactive;
-  final Color textMuted;
-
-  // Muted accent palette for tool orbs (white icons stay ≥ 3:1).
-  final Color blue;
-  final Color teal;
-  final Color rose;
-  final Color mint;
-  final Color apricot;
-  final Color violet;
-
   final double blurSigma;
 
   bool get isDark => brightness == Brightness.dark;
 
-  /// Accent colours in the order quick tools use them.
-  List<Color> get accents => [violet, teal, rose, mint, apricot, blue];
+  /// Tool inks in the canonical rotation used by the AI tool grid.
+  List<Color> get accents => [indigo, teal, pink, mint, lime, azure];
+
+  /// Corner radii of the system.
+  static const double rCard = 18;
+  static const double rPanel = 16;
+  static const double rBar = 16;
+  static const double rButton = 14;
+  static const double rField = 12;
+  static const double rChip = 10;
+  static const double rSheet = 24;
+  static const double rTile = 12;
 
   static const LumoraTokens dark = LumoraTokens(
     brightness: Brightness.dark,
-    background: Color(0xFF0E1022),
-    blobs: [
-      GlowBlob(Alignment(-1.1, -0.95), 0.95, Color(0x1E7C6CF2)), // 0.12
-      GlowBlob(Alignment(1.15, -0.2), 0.8, Color(0x175B8DEF)), // 0.09
-      GlowBlob(Alignment(-1.05, 0.55), 0.7, Color(0x146F8FD8)), // 0.08
-      GlowBlob(Alignment(1.1, 1.05), 0.85, Color(0x147C6CF2)), // 0.08
-    ],
-    glassFill: Color(0x0FFFFFFF), // 6 %
-    glassFillStrong: Color(0xE6161931),
-    glassHighlight: Color(0x0DFFFFFF),
-    sheetFill: Color(0xF5161931),
-    borderColors: [Color(0x669486E8), Color(0x5C7896E6), Color(0x5277A7D6)],
-    borderActiveColors: [Color(0xD9A396F5), Color(0xD98AA8F0)],
-    primaryGradient: [Color(0xFF6E5FE0), Color(0xFF4C7BD8)],
-    heroGradient: [Color(0x386E5FE0), Color(0x2B4C7BD8)],
-    glow: Color(0x597468E6),
+    background: Color(0xFF15171C),
+    vignette: Color(0x52000000),
+    topLight: Color(0x0D33D6F0),
+    panel: Color(0xFF1E222A),
+    panelRaised: Color(0xFF272C36),
+    panelSunken: Color(0xFF101318),
+    overlay: Color(0xFF20242D),
+    hairline: Color(0x14FFFFFF),
+    hairlineStrong: Color(0x8C33D6F0),
+    ink: Color(0xFFE9EDF3),
+    inkMuted: Color(0xFF9EA6B4),
+    inkFaint: Color(0xFF6B7382),
+    lumen: Color(0xFF33D6F0),
+    lumenDeep: Color(0xFF18A9C9),
+    lumenInk: Color(0xFF061A20),
+    focus: Color(0x6633D6F0),
+    danger: Color(0xFFF0564E),
+    success: Color(0xFF3ECF8E),
+    info: Color(0xFF58A6FF),
+    indigo: Color(0xFF8E9BE0),
+    coral: Color(0xFFE08258),
+    mint: Color(0xFF58C08F),
+    azure: Color(0xFF6FA8E8),
+    lime: Color(0xFFA3CF62),
+    pink: Color(0xFFD97BA4),
+    teal: Color(0xFF45B8B0),
     trackInactive: Color(0x24FFFFFF),
-    textMuted: Color(0xFFA3A8C3),
-    blue: Color(0xFF5B7FD6),
-    teal: Color(0xFF3D9AA8),
-    rose: Color(0xFFC2668E),
-    mint: Color(0xFF3F9F7E),
-    apricot: Color(0xFFC47F4E),
-    violet: Color(0xFF7A6AD8),
   );
 
   static const LumoraTokens light = LumoraTokens(
     brightness: Brightness.light,
-    background: Color(0xFFF3F4FA),
-    blobs: [
-      GlowBlob(Alignment(-1.1, -0.95), 0.95, Color(0x1A7C6CF2)),
-      GlowBlob(Alignment(1.15, -0.2), 0.8, Color(0x145B8DEF)),
-      GlowBlob(Alignment(-1.05, 0.55), 0.7, Color(0x0F6F8FD8)),
-      GlowBlob(Alignment(1.1, 1.05), 0.85, Color(0x127C6CF2)),
-    ],
-    glassFill: Color(0xB3FFFFFF),
-    glassFillStrong: Color(0xD9FFFFFF),
-    glassHighlight: Color(0x66FFFFFF),
-    sheetFill: Color(0xFAF8F9FD),
-    borderColors: [Color(0x598E80E0), Color(0x4D7896E6), Color(0x4277A7D6)],
-    borderActiveColors: [Color(0xCC6E5FE0), Color(0xCC4C7BD8)],
-    primaryGradient: [Color(0xFF6E5FE0), Color(0xFF4C7BD8)],
-    heroGradient: [Color(0x336E5FE0), Color(0x264C7BD8)],
-    glow: Color(0x406E5FE0),
-    trackInactive: Color(0x1F1B1D33),
-    textMuted: Color(0xFF5A5F7A),
-    blue: Color(0xFF5B7FD6),
-    teal: Color(0xFF3D9AA8),
-    rose: Color(0xFFC2668E),
-    mint: Color(0xFF3F9F7E),
-    apricot: Color(0xFFC47F4E),
-    violet: Color(0xFF7A6AD8),
+    background: Color(0xFFF1F4F7),
+    vignette: Color(0x12101820),
+    topLight: Color(0x0533D6F0),
+    panel: Color(0xFFFFFFFF),
+    panelRaised: Color(0xFFFFFFFF),
+    panelSunken: Color(0xFFE9EDF2),
+    overlay: Color(0xFFFBFDFE),
+    hairline: Color(0x24101418),
+    hairlineStrong: Color(0xB30E9BC0),
+    ink: Color(0xFF14181E),
+    inkMuted: Color(0xFF5E6878),
+    inkFaint: Color(0xFF8A93A3),
+    lumen: Color(0xFF22B8D8),
+    lumenDeep: Color(0xFF0E9BC0),
+    lumenInk: Color(0xFF04161C),
+    focus: Color(0x660E9BC0),
+    danger: Color(0xFFD63B33),
+    success: Color(0xFF1FA36A),
+    info: Color(0xFF2F6FD0),
+    indigo: Color(0xFF6C7FD4),
+    coral: Color(0xFFCC6636),
+    mint: Color(0xFF2E9E6B),
+    azure: Color(0xFF3D82CC),
+    lime: Color(0xFF6FA32E),
+    pink: Color(0xFFC25886),
+    teal: Color(0xFF1F948C),
+    trackInactive: Color(0x2A101418),
   );
 
   @override
-  LumoraTokens copyWith({Color? background, Color? glassFill}) => LumoraTokens(
-    brightness: brightness,
-    background: background ?? this.background,
-    blobs: blobs,
-    glassFill: glassFill ?? this.glassFill,
-    glassFillStrong: glassFillStrong,
-    glassHighlight: glassHighlight,
-    sheetFill: sheetFill,
-    borderColors: borderColors,
-    borderActiveColors: borderActiveColors,
-    primaryGradient: primaryGradient,
-    heroGradient: heroGradient,
-    glow: glow,
-    trackInactive: trackInactive,
-    textMuted: textMuted,
-    blue: blue,
-    teal: teal,
-    rose: rose,
-    mint: mint,
-    apricot: apricot,
-    violet: violet,
-    blurSigma: blurSigma,
-  );
+  LumoraTokens copyWith() => this;
 
   @override
   LumoraTokens lerp(covariant LumoraTokens? other, double t) {
     if (other == null) return this;
     Color c(Color a, Color b) => Color.lerp(a, b, t)!;
-    List<Color> l(List<Color> a, List<Color> b) => [for (var i = 0; i < a.length; i++) c(a[i], b[i % b.length])];
     return LumoraTokens(
       brightness: t < 0.5 ? brightness : other.brightness,
       background: c(background, other.background),
-      blobs: [
-        for (var i = 0; i < blobs.length; i++)
-          GlowBlob(
-            blobs[i].alignment,
-            lerpDouble(blobs[i].radius, other.blobs[i % other.blobs.length].radius, t)!,
-            c(blobs[i].color, other.blobs[i % other.blobs.length].color),
-          ),
-      ],
-      glassFill: c(glassFill, other.glassFill),
-      glassFillStrong: c(glassFillStrong, other.glassFillStrong),
-      glassHighlight: c(glassHighlight, other.glassHighlight),
-      sheetFill: c(sheetFill, other.sheetFill),
-      borderColors: l(borderColors, other.borderColors),
-      borderActiveColors: l(borderActiveColors, other.borderActiveColors),
-      primaryGradient: l(primaryGradient, other.primaryGradient),
-      heroGradient: l(heroGradient, other.heroGradient),
-      glow: c(glow, other.glow),
-      trackInactive: c(trackInactive, other.trackInactive),
-      textMuted: c(textMuted, other.textMuted),
-      blue: c(blue, other.blue),
-      teal: c(teal, other.teal),
-      rose: c(rose, other.rose),
+      vignette: c(vignette, other.vignette),
+      topLight: c(topLight, other.topLight),
+      panel: c(panel, other.panel),
+      panelRaised: c(panelRaised, other.panelRaised),
+      panelSunken: c(panelSunken, other.panelSunken),
+      overlay: c(overlay, other.overlay),
+      hairline: c(hairline, other.hairline),
+      hairlineStrong: c(hairlineStrong, other.hairlineStrong),
+      ink: c(ink, other.ink),
+      inkMuted: c(inkMuted, other.inkMuted),
+      inkFaint: c(inkFaint, other.inkFaint),
+      lumen: c(lumen, other.lumen),
+      lumenDeep: c(lumenDeep, other.lumenDeep),
+      lumenInk: c(lumenInk, other.lumenInk),
+      focus: c(focus, other.focus),
+      danger: c(danger, other.danger),
+      success: c(success, other.success),
+      info: c(info, other.info),
+      indigo: c(indigo, other.indigo),
+      coral: c(coral, other.coral),
       mint: c(mint, other.mint),
-      apricot: c(apricot, other.apricot),
-      violet: c(violet, other.violet),
-      blurSigma: lerpDouble(blurSigma, other.blurSigma, t)!,
+      azure: c(azure, other.azure),
+      lime: c(lime, other.lime),
+      pink: c(pink, other.pink),
+      teal: c(teal, other.teal),
+      trackInactive: c(trackInactive, other.trackInactive),
+      blurSigma: blurSigma + (other.blurSigma - blurSigma) * t,
     );
   }
 }
@@ -226,7 +257,7 @@ extension LumoraTokensX on BuildContext {
   bool get reduceMotion => MediaQuery.maybeDisableAnimationsOf(this) ?? false;
 }
 
-/// Lightens [c] for the top-left of an orb gradient.
+/// Lightens [c] for the pressed / top edge of a surface.
 Color lighten(Color c, [double amount = 0.14]) {
   final hsl = HSLColor.fromColor(c);
   return hsl.withLightness((hsl.lightness + amount).clamp(0, 1)).toColor();

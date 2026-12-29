@@ -63,6 +63,7 @@ class _VideoEditorPageState extends ConsumerState<VideoEditorPage> {
     final s = ref.watch(videoEditorControllerProvider);
     final ctrl = ref.read(videoEditorControllerProvider.notifier);
     final l = context.l10n;
+    final theme = Theme.of(context);
     ref.listen(videoEditorControllerProvider.select((s) => s.error), (_, e) {
       if (e != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.errorGeneric(e))));
     });
@@ -73,20 +74,21 @@ class _VideoEditorPageState extends ConsumerState<VideoEditorPage> {
       child: LumoraBackground(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: GlassAppBar(
+          appBar: LumAppBar(
             actions: [
-              IconButton(
+              LumIconButton(
+                icon: Icons.undo,
                 onPressed: s.history.canUndo ? ctrl.undo : null,
-                icon: const Icon(Icons.undo),
                 tooltip: l.undo,
               ),
-              IconButton(
+              const SizedBox(width: 6),
+              LumIconButton(
+                icon: Icons.redo,
                 onPressed: s.history.canRedo ? ctrl.redo : null,
-                icon: const Icon(Icons.redo),
                 tooltip: l.redo,
               ),
               const SizedBox(width: 6),
-              GlowButton.small(
+              LumButton.small(
                 onPressed: s.busy || s.project.clips.isEmpty ? null : () => _export(context),
                 label: l.export,
               ),
@@ -120,35 +122,46 @@ class _VideoEditorPageState extends ConsumerState<VideoEditorPage> {
                     ],
                   ),
                 ),
-                Row(
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  child: Row(
                   children: [
-                    IconButton(
+                    LumIconButton(
+                      icon: _preview.currentState?.playing ?? false ? Icons.pause : Icons.play_arrow,
                       tooltip: _preview.currentState?.playing ?? false ? l.pause : l.play,
-                      icon: Icon(_preview.currentState?.playing ?? false ? Icons.pause : Icons.play_arrow),
                       onPressed: () async {
                         await _preview.currentState?.togglePlay();
                         setState(() {});
                       },
                     ),
-                    Text('${_fmt(s.playheadMs)} / ${_fmt(s.project.totalDurationMs)}'),
+                    Text(
+                      '${_fmt(s.playheadMs)} / ${_fmt(s.project.totalDurationMs)}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: context.lumora.inkMuted,
+                        fontFamily: kLumoraMonoFont,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
                     const Spacer(),
-                    IconButton(
+                    LumIconButton(
+                      icon: Icons.music_note_outlined,
                       tooltip: l.snapToBeats,
-                      isSelected: s.snapToBeats,
-                      icon: const Icon(Icons.music_note_outlined),
-                      selectedIcon: const Icon(Icons.music_note),
+                      selected: s.snapToBeats,
                       onPressed: ctrl.toggleSnapToBeats,
                     ),
-                    IconButton(tooltip: l.split, icon: const Icon(Icons.content_cut), onPressed: ctrl.splitAtPlayhead),
-                    IconButton(
+                    const SizedBox(width: 6),
+                    LumIconButton(icon: Icons.content_cut, tooltip: l.split, onPressed: ctrl.splitAtPlayhead),
+                    const SizedBox(width: 6),
+                    LumIconButton(
+                      icon: Icons.add_box_outlined,
                       tooltip: l.addClip,
-                      icon: const Icon(Icons.add_box_outlined),
                       onPressed: () async {
                         final files = await ImagePicker().pickMultiVideo();
                         if (files.isNotEmpty) await ctrl.addClips([for (final f in files) f.path]);
                       },
                     ),
                   ],
+                  ),
                 ),
                 SizedBox(height: 130, child: TimelineView(onScrub: (ms) => _preview.currentState?.scrubTo(ms))),
               ];
@@ -173,11 +186,11 @@ class _VideoEditorPageState extends ConsumerState<VideoEditorPage> {
                 children: [
                   ...main,
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: GlassContainer(
-                      radius: 24,
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                    child: Panel(
+                      radius: LumoraTokens.rBar,
                       height: 190,
-                      fill: context.lumora.glassFillStrong,
+                      fill: context.lumora.panelRaised,
                       padding: const EdgeInsets.only(top: 6),
                       child: _panel(context, s),
                     ),
@@ -206,17 +219,17 @@ class _VideoEditorPageState extends ConsumerState<VideoEditorPage> {
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-        child: GlassContainer(
+        child: Panel(
           blur: true,
-          radius: 26,
-          fill: context.lumora.glassFillStrong,
+          radius: LumoraTokens.rBar,
+          fill: context.lumora.panelRaised.withValues(alpha: 0.94),
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               for (final (tool, icon, label) in items)
                 Expanded(
-                  child: GlassToolTile(
+                  child: ToolTile(
                     icon: icon,
                     label: label,
                     active: tool == _tool,
@@ -538,6 +551,28 @@ class _VideoEditorPageState extends ConsumerState<VideoEditorPage> {
                 onChanged: (v) => ctrl.update((p) => p.copyWith(music: music.copyWith(volume: v)), live: true),
                 onChangeEnd: (_) => ctrl.commit(),
               ),
+              // Fades were wired in the export engine but never exposed —
+              // the audio panel now completes the picture.
+              LabeledSlider(
+                label: l.vidFadeIn,
+                value: music.fadeInMs / 1000,
+                min: 0,
+                max: (s.project.totalDurationMs / 1000).clamp(0.5, 8),
+                displayScale: 1,
+                onChanged: (v) =>
+                    ctrl.update((p) => p.copyWith(music: music.copyWith(fadeInMs: (v * 1000).round())), live: true),
+                onChangeEnd: (_) => ctrl.commit(),
+              ),
+              LabeledSlider(
+                label: l.vidFadeOut,
+                value: music.fadeOutMs / 1000,
+                min: 0,
+                max: (s.project.totalDurationMs / 1000).clamp(0.5, 8),
+                displayScale: 1,
+                onChanged: (v) =>
+                    ctrl.update((p) => p.copyWith(music: music.copyWith(fadeOutMs: (v * 1000).round())), live: true),
+                onChangeEnd: (_) => ctrl.commit(),
+              ),
               Center(
                 child: TextButton.icon(
                   onPressed: () => ctrl.setMusic(null),
@@ -611,13 +646,13 @@ class _VideoEditorPageState extends ConsumerState<VideoEditorPage> {
     final path = await ref.read(videoEditorControllerProvider.notifier).extractFrame();
     if (path == null || !context.mounted) return;
     Haptics.medium();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l.frameSaved),
-        action: SnackBarAction(
-          label: l.editPhoto,
-          onPressed: () => context.push('/photo', extra: PhotoEditorArgs(sourcePath: path)),
-        ),
+    showLumToast(
+      context,
+      l.frameSaved,
+      tone: LumToastTone.success,
+      action: SnackBarAction(
+        label: l.editPhoto,
+        onPressed: () => context.push('/photo', extra: PhotoEditorArgs(sourcePath: path)),
       ),
     );
   }
@@ -630,6 +665,7 @@ class _VideoEditorPageState extends ConsumerState<VideoEditorPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            LumSheetHeader(title: l.export, subtitle: l.timeline),
             ListTile(
               leading: const Icon(Icons.bolt),
               title: Text(l.exportFast),
@@ -659,13 +695,13 @@ class _VideoEditorPageState extends ConsumerState<VideoEditorPage> {
     };
     if (out == null || !context.mounted) return;
     Haptics.medium();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(l.videoExported),
-        action: SnackBarAction(
-          label: l.share,
-          onPressed: () => SharePlus.instance.share(ShareParams(files: [XFile(out)])),
-        ),
+    showLumToast(
+      context,
+      l.videoExported,
+      tone: LumToastTone.success,
+      action: SnackBarAction(
+        label: l.share,
+        onPressed: () => SharePlus.instance.share(ShareParams(files: [XFile(out)])),
       ),
     );
   }

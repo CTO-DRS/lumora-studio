@@ -25,6 +25,9 @@ String projectDisplayName(ProjectSummary p, AppLocalizations l, String locale) {
 
 enum ProjectFilter { all, photos, videos }
 
+/// Client-side ordering of the project grid.
+enum ProjectSort { newest, oldest, name }
+
 /// All / photos / videos segmented filter.
 class ProjectFilterButton extends StatelessWidget {
   const ProjectFilterButton({required this.value, required this.onChanged, super.key});
@@ -49,14 +52,85 @@ class ProjectFilterButton extends StatelessWidget {
   );
 }
 
+/// Newest / oldest / name sort trigger — a quiet bench chip that opens a
+/// small menu.
+class ProjectSortButton extends StatelessWidget {
+  const ProjectSortButton({required this.value, required this.onChanged, super.key});
+
+  final ProjectSort value;
+  final ValueChanged<ProjectSort> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = context.lumora;
+    final theme = Theme.of(context);
+    return PopupMenuButton<ProjectSort>(
+      tooltip: l.sortNewest,
+      onSelected: (s) {
+        Haptics.selection();
+        onChanged(s);
+      },
+      itemBuilder: (_) => [
+        for (final s in ProjectSort.values)
+          PopupMenuItem(
+            value: s,
+            child: Row(
+              children: [
+                if (s == value) Icon(Icons.check, size: 16, color: t.lumen) else const SizedBox(width: 16),
+                const SizedBox(width: 6),
+                Text(switch (s) {
+                  ProjectSort.newest => l.sortNewest,
+                  ProjectSort.oldest => l.sortOldest,
+                  ProjectSort.name => l.sortName,
+                }),
+              ],
+            ),
+          ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(LumoraTokens.rChip),
+          border: Border.all(color: t.hairline),
+          color: t.panelSunken.withValues(alpha: 0.5),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.swap_vert, size: 14, color: t.inkMuted),
+            const SizedBox(width: 5),
+            Text(
+              switch (value) {
+                ProjectSort.newest => l.sortNewest,
+                ProjectSort.oldest => l.sortOldest,
+                ProjectSort.name => l.sortName,
+              },
+              style: theme.textTheme.labelSmall?.copyWith(color: t.inkMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Two-column (wider on tablets) glass grid of projects with the
 /// open / rename / duplicate / copy edits / delete actions.
 class ProjectsSliver extends ConsumerWidget {
-  const ProjectsSliver({required this.filter, required this.onEmptyOpen, super.key, this.query = '', this.limit});
+  const ProjectsSliver({
+    required this.filter,
+    required this.onEmptyOpen,
+    super.key,
+    this.query = '',
+    this.limit,
+    this.sort = ProjectSort.newest,
+  });
 
   final ProjectFilter filter;
   final String query;
   final int? limit;
+  final ProjectSort sort;
   final VoidCallback onEmptyOpen;
 
   @override
@@ -65,12 +139,7 @@ class ProjectsSliver extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final projects = ref.watch(recentProjectsProvider);
     return projects.when(
-      loading: () => const SliverToBoxAdapter(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      ),
+      loading: () => const ProjectsSkeletonGrid(),
       error: (e, _) => SliverToBoxAdapter(child: Text(l.errorGeneric('$e'))),
       data: (all) {
         var list = switch (filter) {
@@ -82,6 +151,16 @@ class ProjectsSliver extends ConsumerWidget {
         if (q.isNotEmpty) {
           list = list.where((p) => projectDisplayName(p, l, locale).toLowerCase().contains(q)).toList();
         }
+        final locale2 = Localizations.localeOf(context).toLanguageTag();
+        list = switch (sort) {
+          ProjectSort.newest => [...list]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt)),
+          ProjectSort.oldest => [...list]..sort((a, b) => a.updatedAt.compareTo(b.updatedAt)),
+          ProjectSort.name => [...list]..sort(
+            (a, b) => projectDisplayName(a, l, locale2).toLowerCase().compareTo(
+              projectDisplayName(b, l, locale2).toLowerCase(),
+            ),
+          ),
+        };
         if (list.isEmpty) {
           return SliverToBoxAdapter(
             child: q.isNotEmpty
@@ -90,7 +169,7 @@ class ProjectsSliver extends ConsumerWidget {
                     child: Text(
                       l.noMatchingProjects,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: context.lumora.textMuted),
+                      style: TextStyle(color: context.lumora.inkMuted),
                     ),
                   )
                 : EmptyProjects(onOpen: onEmptyOpen),
@@ -126,32 +205,22 @@ class EmptyProjects extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      child: GlassContainer(
+      child: Panel(
         radius: 26,
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
         child: Column(
           children: [
             SizedBox(
-              width: 150,
-              height: 100,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Transform.translate(
-                    offset: const Offset(-26, 4),
-                    child: Transform.rotate(
-                      angle: -0.16,
-                      child: _EmptyCard(color: t.blue, icon: Icons.movie_outlined),
-                    ),
-                  ),
-                  Transform.translate(
-                    offset: const Offset(26, 4),
-                    child: Transform.rotate(
-                      angle: 0.14,
-                      child: _EmptyCard(color: t.violet, icon: Icons.photo_outlined),
-                    ),
-                  ),
-                ],
+              width: 160,
+              height: 96,
+              child: BracketFrame(
+                inset: 10,
+                bracketLength: 16,
+                thickness: 1.6,
+                color: t.lumen.withValues(alpha: 0.7),
+                child: Center(
+                  child: Icon(Icons.add_photo_alternate_outlined, size: 34, color: t.inkFaint),
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -160,34 +229,15 @@ class EmptyProjects extends StatelessWidget {
             Text(
               l.noProjects,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(color: t.textMuted),
+              style: theme.textTheme.bodyMedium?.copyWith(color: t.inkMuted),
             ),
             const SizedBox(height: 16),
-            GlowButton(icon: Icons.add_photo_alternate_outlined, label: l.editPhoto, onPressed: onOpen),
+            LumButton(icon: Icons.add_photo_alternate_outlined, label: l.editPhoto, onPressed: onOpen),
           ],
         ),
       ),
     );
   }
-}
-
-class _EmptyCard extends StatelessWidget {
-  const _EmptyCard({required this.color, required this.icon});
-  final Color color;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => GlassContainer(
-    width: 70,
-    height: 88,
-    radius: 18,
-    gradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [color.withValues(alpha: 0.42), color.withValues(alpha: 0.2)],
-    ),
-    child: Icon(icon, size: 30, color: Colors.white.withValues(alpha: 0.9)),
-  );
 }
 
 class ProjectTile extends ConsumerWidget {
@@ -232,7 +282,7 @@ class ProjectTile extends ConsumerWidget {
             content: Text(name),
             actions: [
               TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
-              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.delete)),
+              LumButton(label: l.delete, danger: true, onPressed: () => Navigator.pop(c, true)),
             ],
           ),
         );
@@ -258,8 +308,8 @@ class ProjectTile extends ConsumerWidget {
       label: name,
       child: PressScale(
         scale: 0.97,
-        child: GlassContainer(
-          radius: 22,
+        child: Panel(
+          radius: LumoraTokens.rPanel,
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
@@ -295,15 +345,15 @@ class ProjectTile extends ConsumerWidget {
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
-                                      (isPhoto ? t.violet : t.blue).withValues(alpha: 0.32),
-                                      (isPhoto ? t.blue : t.teal).withValues(alpha: 0.16),
+                                      (isPhoto ? t.indigo : t.azure).withValues(alpha: 0.22),
+                                      (isPhoto ? t.azure : t.teal).withValues(alpha: 0.10),
                                     ],
                                   ),
                                 ),
                                 child: Icon(
                                   isPhoto ? Icons.photo_outlined : Icons.movie_outlined,
                                   size: 36,
-                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                                  color: t.ink.withValues(alpha: 0.7),
                                 ),
                               ),
                             PositionedDirectional(
@@ -311,7 +361,7 @@ class ProjectTile extends ConsumerWidget {
                               start: 6,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: const Color(0x8C0E1022),
+                                  color: context.lumora.isDark ? const Color(0x8C171412) : const Color(0x94221C15),
                                   borderRadius: BorderRadius.circular(9),
                                 ),
                                 child: Padding(
@@ -345,7 +395,7 @@ class ProjectTile extends ConsumerWidget {
                                 Text(
                                   when,
                                   maxLines: 1,
-                                  style: theme.textTheme.labelSmall?.copyWith(color: t.textMuted),
+                                  style: theme.textTheme.labelSmall?.copyWith(color: t.inkMuted),
                                 ),
                               ],
                             ),
@@ -356,7 +406,7 @@ class ProjectTile extends ConsumerWidget {
                             child: PopupMenuButton<String>(
                               tooltip: l.more,
                               padding: EdgeInsets.zero,
-                              icon: Icon(Icons.more_vert, size: 20, color: t.textMuted),
+                              icon: Icon(Icons.more_vert, size: 20, color: t.inkMuted),
                               onSelected: (a) => _action(context, ref, a),
                               itemBuilder: (_) => _menuItems(l),
                             ),

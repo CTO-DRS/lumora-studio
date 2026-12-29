@@ -33,12 +33,14 @@ void main() {
     expect(find.text('Theme'), findsOneWidget);
     expect(find.text('Haptic feedback'), findsOneWidget);
     expect(find.text('Export defaults'), findsOneWidget);
+    // The camera group lands between export defaults and AI.
+    expect(find.text('Camera', skipOffstage: false), findsOneWidget);
     // The remaining groups are below the fold of the lazily-built list;
     // scroll to build them, then match without the visibility filter.
-    await tester.scrollUntilVisible(find.text('Storage', skipOffstage: false), 200);
+    await tester.scrollUntilVisible(find.text('Storage', skipOffstage: false), 400);
     expect(find.text('Storage', skipOffstage: false), findsOneWidget);
     expect(find.text('AI models', skipOffstage: false), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('About', skipOffstage: false), 200);
+    await tester.scrollUntilVisible(find.text('About', skipOffstage: false), 400);
     expect(find.text('About', skipOffstage: false), findsWidgets);
   });
 
